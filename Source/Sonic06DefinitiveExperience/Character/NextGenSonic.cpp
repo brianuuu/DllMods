@@ -394,6 +394,7 @@ HOOK(int*, __fastcall, NextGenSonic_CSonicStateSquatBegin, 0x1230A30, void* This
     // Play spindash pfx
     void* matrixNode = (void*)((uint32_t)*PLAYER_CONTEXT + 0x30);
     Common::fCGlitterCreate(*PLAYER_CONTEXT, spinDashPfxHandle_Sonic, matrixNode, "ef_ch_sng_spincharge", 1);
+    Common::SonicContextSetCollision(SonicCollision::TypeSonicSliding, true);
 
     // Play spindash charge sfx
     Common::SonicContextPlaySound(spinDashSoundHandle_Sonic, 2002042, 1);
@@ -415,6 +416,7 @@ HOOK(int*, __fastcall, NextGenSonic_CSonicStateSquatEnd, 0x12309A0, void* This)
 {
     // Stop spindash pfx
     Common::fCGlitterEnd(*PLAYER_CONTEXT, spinDashPfxHandle_Sonic, false);
+    Common::SonicContextSetCollision(SonicCollision::TypeSonicSliding, false);
 
     spinDashSoundHandle_Sonic.reset();
     if (NextGenSonic::m_isSpindash)
