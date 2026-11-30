@@ -102,6 +102,7 @@
     <ClCompile Include="Utils\bbValidator.cpp" />
     <ClCompile Include="Objects\wvo\WvoRevolvingNet.cpp" />
     <ClCompile Include="Objects\cmn\GenericDoor.cpp" />
+    <ClCompile Include="Objects\wvo\WvoOrca.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Configuration.h" />
@@ -174,6 +175,7 @@
     <ClInclude Include="Utils\bbValidator.h" />
     <ClInclude Include="Objects\wvo\WvoRevolvingNet.h" />
     <ClInclude Include="Objects\cmn\GenericDoor.h" />
+    <ClInclude Include="Objects\wvo\WvoOrca.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="imgui">
