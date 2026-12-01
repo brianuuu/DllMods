@@ -54,6 +54,10 @@ GadgetGlider::~GadgetGlider()
 		m_loopSfx.reset();
 	}
 
+	if (m_Data.m_PathContainer)
+	{
+		m_Data.m_PathContainer->Release();
+	}
 	if (m_Data.m_FollowPath)
 	{
 		m_Data.m_FollowPath->Release();
@@ -75,6 +79,15 @@ void GadgetGlider::InitializeEditParam
 	in_rEditParam.CreateParamFloat(&m_Data.m_GetOffOutOfControl, "GetOffOutOfControl");
 
 	uint32_t dummy = 0u;
+	char const* pathContainer = "PathContainer";
+	m_Data.m_PathContainer = Sonic::CParamTypeList::Create(&dummy, pathContainer);
+	m_Data.m_PathContainer->m_pMember->m_DefaultValue = 1;
+	m_Data.m_PathContainer->m_pMember->m_pFuncData->m_ValueMax = 1;
+	if (m_Data.m_PathContainer)
+	{
+		m_Data.m_PathContainer->AddRef();
+	}
+	in_rEditParam.CreateParamBase(m_Data.m_PathContainer, pathContainer);
 	char const* hintName = "FollowPath";
 	m_Data.m_FollowPath = Sonic::CParamTypeList::Create(&dummy, hintName);
 	m_Data.m_FollowPath->m_pMember->m_DefaultValue = 1;
@@ -210,9 +223,9 @@ void GadgetGlider::AddCallback
 {
 	Sonic::CObjectBase::AddCallback(in_rWorldHolder, in_pGameDocument, in_spDatabase);
 
-	if (!m_Data.m_FollowPath->m_pMember->m_DefaultValueName.empty())
+	if (!m_Data.m_PathContainer->m_pMember->m_DefaultValueName.empty() && !m_Data.m_FollowPath->m_pMember->m_DefaultValueName.empty())
 	{
-		bool const valid = PathManager::parsePathXml(m_path, false, (Application::getModDirString() + "Assets\\Stage\\" + m_Data.m_FollowPath->m_pMember->m_DefaultValueName.c_str() + ".path.xml").c_str()) == tinyxml2::XML_SUCCESS;
+		bool const valid = PathManager::parsePathXml(m_path, false, (Application::getModDirString() + "Assets\\Stage\\" + m_Data.m_PathContainer->m_pMember->m_DefaultValueName.c_str() + ".path.xml").c_str()) == tinyxml2::XML_SUCCESS;
 		if (!valid || m_path.empty())
 		{
 			MessageBox(NULL, L"Failed to parse Glider path", NULL, MB_ICONERROR);
@@ -223,10 +236,10 @@ void GadgetGlider::AddCallback
 		m_followData.m_yawOnly = false;
 		m_followData.m_speed = 0.0f;
 		m_followData.m_loop = false;
-		m_followData.m_pPathData = &m_path[0];
+		m_followData.m_pPathData = &PathManager::getPathWithName(m_path, m_Data.m_FollowPath->m_pMember->m_DefaultValueName.c_str());
 
 		m_followData.m_rotation = Eigen::Quaternionf::Identity();
-		m_followData.m_position = m_path[0].m_knots[0].m_point;
+		m_followData.m_position = m_followData.m_pPathData->m_knots[0].m_point;
 
 		m_spMatrixNodeTransform->m_Transform.SetPosition(m_followData.m_position);
 		m_spMatrixNodeTransform->NotifyChanged();

@@ -40,6 +40,7 @@ private:
 		bool m_DeadNoHP = false;
 		float m_Radius = 10.0f;
 		float m_GetOffOutOfControl = 0.5f;
+		Sonic::CParamTypeList* m_PathContainer = nullptr;
 		Sonic::CParamTypeList* m_FollowPath = nullptr;
 	} m_Data;
 
