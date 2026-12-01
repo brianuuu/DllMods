@@ -40,6 +40,7 @@ private:
 	{
 		int m_Type = 0; // 0: random
 		int m_Color = 0; // 0: random
+		Sonic::CParamTypeList* m_PathContainer = nullptr;
 		Sonic::CParamTypeList* m_PathName = nullptr;
 		float m_PathStartProp = 0.0f;
 		float m_Speed = 10.0f;

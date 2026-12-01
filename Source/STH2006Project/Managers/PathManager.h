@@ -45,7 +45,7 @@ struct PathFollowData
 	Eigen::Vector3f m_position;
 	Eigen::Quaternionf m_rotation;
 
-	PathData* m_pPathData;
+	PathData const* m_pPathData;
 
 	PathFollowData()
 		: m_yawOnly(false)
@@ -70,7 +70,8 @@ public:
 	static Eigen::Vector3f interpolateTangent(KnotDataCollection const& knotDataList, uint32_t index, float t);
 
 	static tinyxml2::XMLError parsePathXml(PathDataCollection& collection, bool closedPaths, char const* pDataOrFileName, size_t pDataSize = 0);
-	
+	static PathData const& getPathWithName(PathDataCollection const& collection, std::string const& name);
+
 	static void followAdvance(PathFollowData& followData, float dt);
 	static void followSetProp(PathFollowData& followData, float prop);
 	static void calculateFinal(PathFollowData& followData);

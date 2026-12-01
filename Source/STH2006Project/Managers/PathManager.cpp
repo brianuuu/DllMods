@@ -272,6 +272,24 @@ tinyxml2::XMLError PathManager::parsePathXml(PathDataCollection& collection, boo
 }
 
 //-------------------------------------------------------------
+// Return reference of a path with specific name
+//-------------------------------------------------------------
+PathData const& PathManager::getPathWithName(PathDataCollection const& collection, std::string const& name)
+{
+    for (PathData const& pathData : collection)
+    {
+        if (pathData.m_name == name)
+        {
+            return pathData;
+        }
+    }
+
+    MessageBox(NULL, L"Unable to find path", NULL, MB_ICONERROR);
+    static PathData dummy;
+    return dummy;
+}
+
+//-------------------------------------------------------------
 // Get the next position and rotation of the follow object
 //-------------------------------------------------------------
 void PathManager::followAdvance(PathFollowData& followData, float dt)

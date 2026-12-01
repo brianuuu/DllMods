@@ -10,6 +10,10 @@ void SoleannaCar::registerObject()
 
 SoleannaCar::~SoleannaCar()
 {
+	if (m_Data.m_PathContainer)
+	{
+		m_Data.m_PathContainer->Release();
+	}
 	if (m_Data.m_PathName)
 	{
 		m_Data.m_PathName->Release();
@@ -37,6 +41,15 @@ void SoleannaCar::InitializeEditParam
 	in_rEditParam.CreateParamInt(&m_Data.m_Color, "Color");
 
 	uint32_t dummy = 0u;
+	char const* pathContainer = "PathContainer";
+	m_Data.m_PathContainer = Sonic::CParamTypeList::Create(&dummy, pathContainer);
+	m_Data.m_PathContainer->m_pMember->m_DefaultValue = 1;
+	m_Data.m_PathContainer->m_pMember->m_pFuncData->m_ValueMax = 1;
+	if (m_Data.m_PathContainer)
+	{
+		m_Data.m_PathContainer->AddRef();
+	}
+	in_rEditParam.CreateParamBase(m_Data.m_PathContainer, pathContainer);
 	char const* pathName = "PathName";
 	m_Data.m_PathName = Sonic::CParamTypeList::Create(&dummy, pathName);
 	m_Data.m_PathName->m_pMember->m_DefaultValue = 1;
@@ -163,9 +176,9 @@ void SoleannaCar::AddCallback
 	m_wheelBLPos = m_spNodeWheelBL->GetWorldMatrix().translation();
 	m_wheelBRPos = m_spNodeWheelBR->GetWorldMatrix().translation();
 
-	if (m_Data.m_Speed != 0.0f && !m_Data.m_PathName->m_pMember->m_DefaultValueName.empty())
+	if (m_Data.m_Speed != 0.0f && !m_Data.m_PathContainer->m_pMember->m_DefaultValueName.empty() && !m_Data.m_PathName->m_pMember->m_DefaultValueName.empty())
 	{
-		bool const valid = PathManager::parsePathXml(m_path, false, (Application::getModDirString() + "Assets\\Stage\\" + m_Data.m_PathName->m_pMember->m_DefaultValueName.c_str() + ".path.xml").c_str()) == tinyxml2::XML_SUCCESS;
+		bool const valid = PathManager::parsePathXml(m_path, false, (Application::getModDirString() + "Assets\\Stage\\" + m_Data.m_PathContainer->m_pMember->m_DefaultValueName.c_str() + ".path.xml").c_str()) == tinyxml2::XML_SUCCESS;
 		if (!valid || m_path.empty())
 		{
 			MessageBox(NULL, L"Failed to parse SoleannaCar path", NULL, MB_ICONERROR);
@@ -176,10 +189,10 @@ void SoleannaCar::AddCallback
 		m_followData.m_yawOnly = false;
 		m_followData.m_speed = m_Data.m_Speed;
 		m_followData.m_loop = true;
-		m_followData.m_pPathData = &m_path[0];
+		m_followData.m_pPathData = &PathManager::getPathWithName(m_path, m_Data.m_PathName->m_pMember->m_DefaultValueName.c_str());
 
 		m_followData.m_rotation = Eigen::Quaternionf::Identity();
-		m_followData.m_position = m_path[0].m_knots[0].m_point;
+		m_followData.m_position = m_followData.m_pPathData->m_knots[0].m_point;
 
 		if (m_Data.m_PathStartProp > 0.0f)
 		{
