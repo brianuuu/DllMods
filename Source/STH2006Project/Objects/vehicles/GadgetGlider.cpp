@@ -1,7 +1,6 @@
 #include "GadgetGlider.h"
 
 #include "Configuration.h"
-#include "System/Application.h"
 
 uint32_t canGetOnGliderActorID = 0u;
 HOOK(bool, __fastcall, GadgetGlider_GroundedStateChange, 0xE013D0, Sonic::Player::CPlayerSpeedContext* context, void* Edx, int a2)

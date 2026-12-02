@@ -1,7 +1,5 @@
 #include "SoleannaCar.h"
 
-#include "System/Application.h"
-
 BB_SET_OBJECT_MAKE_HOOK(SoleannaCar)
 void SoleannaCar::registerObject()
 {
