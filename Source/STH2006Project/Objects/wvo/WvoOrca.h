@@ -3,6 +3,7 @@
 ///	Year: 2026
 ///	Description: wvo_ocra object from 06
 /*----------------------------------------------------------*/
+#include "Managers/PathManager.h"
 
 #pragma once
 class WvoOrca : public Sonic::CObjectBase, public Sonic::CSetObjectListener
@@ -24,6 +25,7 @@ public:
 private:
 	struct Data
 	{
+		Sonic::CParamTypeList* m_PathContainer = nullptr;
 		Sonic::CParamTypeList* m_PathName = nullptr;
 		int m_AnimType = 0;
 		float m_Speed = 10.0f;
@@ -32,6 +34,7 @@ private:
 
 private:
 	bool m_started = false;
+	PathFollowData m_followData;
 
 	boost::shared_ptr<hh::mr::CSingleElement> m_spModel;
 	boost::shared_ptr<Sonic::CRigidBody> m_spRigidBody;
@@ -41,6 +44,7 @@ public:
 	void InitializeEditParam(Sonic::CEditParam& in_rEditParam) override;
 	bool SetAddRenderables(Sonic::CGameDocument* in_pGameDocument, const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
 	bool SetAddColliders(const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
+	void AddCallback(const Hedgehog::Base::THolder<Sonic::CWorld>& in_rWorldHolder, Sonic::CGameDocument* in_pGameDocument, const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
 	void SetUpdateParallel(const Hedgehog::Universe::SUpdateInfo& in_rUpdateInfo) override;
 	bool ProcessMessage(Hedgehog::Universe::Message& message, bool flag) override;
 

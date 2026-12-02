@@ -8,6 +8,10 @@ void WvoOrca::registerObject()
 
 WvoOrca::~WvoOrca()
 {
+	if (m_Data.m_PathContainer)
+	{
+		m_Data.m_PathContainer->Release();
+	}
 	if (m_Data.m_PathName)
 	{
 		m_Data.m_PathName->Release();
@@ -20,6 +24,15 @@ void WvoOrca::InitializeEditParam
 )
 {
 	uint32_t dummy = 0u;
+	char const* pathContainer = "PathContainer";
+	m_Data.m_PathContainer = Sonic::CParamTypeList::Create(&dummy, pathContainer);
+	m_Data.m_PathContainer->m_pMember->m_DefaultValue = 1;
+	m_Data.m_PathContainer->m_pMember->m_pFuncData->m_ValueMax = 1;
+	if (m_Data.m_PathContainer)
+	{
+		m_Data.m_PathContainer->AddRef();
+	}
+	in_rEditParam.CreateParamBase(m_Data.m_PathContainer, pathContainer);
 	char const* pathName = "PathName";
 	m_Data.m_PathName = Sonic::CParamTypeList::Create(&dummy, pathName);
 	m_Data.m_PathName->m_pMember->m_DefaultValue = 1;
@@ -104,11 +117,38 @@ bool WvoOrca::SetAddColliders
 	if (m_Data.m_CanGrab)
 	{
 		auto const playerNode = m_spModel->GetNode("Character");
-		hk2010_2_0::hkpSphereShape* playerShape = new hk2010_2_0::hkpSphereShape(1.0f);
+		hk2010_2_0::hkpSphereShape* playerShape = new hk2010_2_0::hkpSphereShape(0.5f);
 		AddEventCollision("Player", playerShape, *(int*)0x1E0AFD8, true, playerNode); // ColID_PlayerEvent
 	}
 
 	return true;
+}
+
+void WvoOrca::AddCallback
+(
+	const Hedgehog::Base::THolder<Sonic::CWorld>& in_rWorldHolder,
+	Sonic::CGameDocument* in_pGameDocument,
+	const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase
+)
+{
+	Sonic::CObjectBase::AddCallback(in_rWorldHolder, in_pGameDocument, in_spDatabase);
+
+	if (m_Data.m_Speed != 0.0f && !m_Data.m_PathContainer->m_pMember->m_DefaultValueName.empty() && !m_Data.m_PathName->m_pMember->m_DefaultValueName.empty())
+	{
+		if (!PathManager::requestPath(m_Data.m_PathContainer->m_pMember->m_DefaultValueName.c_str()))
+		{
+			Kill();
+			return;
+		}
+
+		m_followData.m_yawOnly = false;
+		m_followData.m_speed = m_Data.m_Speed;
+		m_followData.m_loop = false;
+		m_followData.m_pPathData = &PathManager::getPathWithName(m_Data.m_PathContainer->m_pMember->m_DefaultValueName.c_str(), m_Data.m_PathName->m_pMember->m_DefaultValueName.c_str());
+
+		m_followData.m_rotation = Eigen::Quaternionf::Identity();
+		m_followData.m_position = m_followData.m_pPathData->m_knots[0].m_point;
+	}
 }
 
 void WvoOrca::SetUpdateParallel
@@ -123,7 +163,7 @@ void WvoOrca::SetUpdateParallel
 
 	if (m_Data.m_Speed > 0.0f)
 	{
-		if (m_Data.m_PathName->m_pMember->m_DefaultValueName.empty())
+		if (m_followData.m_pPathData == nullptr)
 		{
 			hh::math::CVector const forward = m_spMatrixNodeTransform->m_Transform.m_Rotation * hh::math::CVector::UnitZ();
 			hh::math::CVector const position = m_spMatrixNodeTransform->m_Transform.m_Position + forward * m_Data.m_Speed * in_rUpdateInfo.DeltaTime;
@@ -132,7 +172,16 @@ void WvoOrca::SetUpdateParallel
 		}
 		else
 		{
-			// TODO:
+			PathManager::followAdvance(m_followData, in_rUpdateInfo.DeltaTime);
+
+			m_spMatrixNodeTransform->m_Transform.SetRotationAndPosition(m_followData.m_rotation, m_followData.m_position);
+			m_spMatrixNodeTransform->NotifyChanged();
+
+			if (m_followData.m_finished)
+			{
+				Kill();
+				return;
+			}
 		}
 	}
 }
