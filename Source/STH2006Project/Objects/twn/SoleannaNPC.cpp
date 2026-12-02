@@ -296,15 +296,15 @@ void SoleannaNPC::applyPatches()
 	// TODO: redo NPC
 	return;
 
-	if (PathManager::parsePathXml(m_pathsMapA, true, "Assets\\Stage\\SoleannaNPC_mapA.path.xml") == tinyxml2::XML_SUCCESS
-	 && PathManager::parsePathXml(m_pathsMapB, true, "Assets\\Stage\\SoleannaNPC_mapB.path.xml") == tinyxml2::XML_SUCCESS)
-	{
-		INSTALL_HOOK(SoleannaNPC_CGameObject3DDestruction);
-		INSTALL_HOOK(SoleannaNPC_MsgNotifyObjectEvent);
-		INSTALL_HOOK(SoleannaNPC_CSonicStateSquatKickBegin);
-	}
-	else
-	{
-		MessageBox(NULL, L"Failed to parse SoleannaNPC.path.xml", NULL, MB_ICONERROR);
-	}
+	//if (PathManager::parsePathXml(m_pathsMapA, true, "Assets\\Stage\\SoleannaNPC_mapA.path.xml") == tinyxml2::XML_SUCCESS
+	// && PathManager::parsePathXml(m_pathsMapB, true, "Assets\\Stage\\SoleannaNPC_mapB.path.xml") == tinyxml2::XML_SUCCESS)
+	//{
+	//	INSTALL_HOOK(SoleannaNPC_CGameObject3DDestruction);
+	//	INSTALL_HOOK(SoleannaNPC_MsgNotifyObjectEvent);
+	//	INSTALL_HOOK(SoleannaNPC_CSonicStateSquatKickBegin);
+	//}
+	//else
+	//{
+	//	MessageBox(NULL, L"Failed to parse SoleannaNPC.path.xml", NULL, MB_ICONERROR);
+	//}
 }

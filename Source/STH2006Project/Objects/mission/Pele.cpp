@@ -23,7 +23,8 @@ class CObjPele : public Sonic::CGameObject
 public:
 	CObjPele(Sonic::CGameObject* pObject)
 	{
-		if (!PathManager::parsePathXml(m_path, false, (Application::getModDirString() + "Assets\\Stage\\Pele.path.xml").c_str()) == tinyxml2::XML_SUCCESS)
+		// TODO:
+		//if (!PathManager::parsePathXml(m_path, false, (Application::getModDirString() + "Assets\\Stage\\Pele.path.xml").c_str()) == tinyxml2::XML_SUCCESS)
 		{
 			MessageBox(NULL, L"Failed to parse Pele.path.xml", NULL, MB_ICONERROR);
 		}

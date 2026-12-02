@@ -225,10 +225,8 @@ void GadgetGlider::AddCallback
 
 	if (!m_Data.m_PathContainer->m_pMember->m_DefaultValueName.empty() && !m_Data.m_FollowPath->m_pMember->m_DefaultValueName.empty())
 	{
-		bool const valid = PathManager::parsePathXml(m_path, false, (Application::getModDirString() + "Assets\\Stage\\" + m_Data.m_PathContainer->m_pMember->m_DefaultValueName.c_str() + ".path.xml").c_str()) == tinyxml2::XML_SUCCESS;
-		if (!valid || m_path.empty())
+		if (!PathManager::requestPath(m_Data.m_PathContainer->m_pMember->m_DefaultValueName.c_str()))
 		{
-			MessageBox(NULL, L"Failed to parse Glider path", NULL, MB_ICONERROR);
 			Kill();
 			return;
 		}
@@ -236,7 +234,7 @@ void GadgetGlider::AddCallback
 		m_followData.m_yawOnly = false;
 		m_followData.m_speed = 0.0f;
 		m_followData.m_loop = false;
-		m_followData.m_pPathData = &PathManager::getPathWithName(m_path, m_Data.m_FollowPath->m_pMember->m_DefaultValueName.c_str());
+		m_followData.m_pPathData = &PathManager::getPathWithName(m_Data.m_PathContainer->m_pMember->m_DefaultValueName.c_str(), m_Data.m_FollowPath->m_pMember->m_DefaultValueName.c_str());
 
 		m_followData.m_rotation = Eigen::Quaternionf::Identity();
 		m_followData.m_position = m_followData.m_pPathData->m_knots[0].m_point;

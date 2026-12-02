@@ -67,7 +67,6 @@ private:
 	Type m_type = Type::Compact;
 	Color m_color = Color::White;
 
-	PathDataCollection m_path;
 	PathFollowData m_followData;
 
 	static char const* c_carNames[(int)Type::COUNT];

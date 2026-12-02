@@ -1,5 +1,13 @@
 #include "PathManager.h"
 
+#include "System/Application.h"
+
+std::mutex PathManager::m_requestMutex;
+std::set<std::string> PathManager::m_pathRequested;
+
+std::shared_mutex PathManager::m_collectionMutex;
+std::map<std::string, PathDataCollection> PathManager::m_pathCollection;
+
 bool PathManager::xmlTextToVector3f(std::string str, Eigen::Vector3f& v)
 {
     if (std::count(str.begin(), str.end(), ' ') != 2) return false;
@@ -287,6 +295,37 @@ PathData const& PathManager::getPathWithName(PathDataCollection const& collectio
     MessageBox(NULL, L"Unable to find path", NULL, MB_ICONERROR);
     static PathData dummy;
     return dummy;
+}
+
+//-------------------------------------------------------------
+bool PathManager::requestPath(std::string const& container)
+{
+    // check or fill m_mstRequested
+    {
+        std::scoped_lock lock(m_requestMutex);
+        if (m_pathRequested.count(container))
+        {
+            return true;
+        }
+
+        m_pathRequested.insert(container);
+    }
+
+    std::unique_lock lock(m_collectionMutex);
+    std::string const fullPath = Application::getModDirString() + "Assets\\Stage\\" + container + ".path.xml";
+    if (PathManager::parsePathXml(m_pathCollection[container], false, fullPath.c_str()) != tinyxml2::XML_SUCCESS)
+    {
+        MessageBox(NULL, L"Failed to parse path", NULL, MB_ICONERROR);
+        return false;
+    }
+    return true;
+}
+
+//-------------------------------------------------------------
+PathData const& PathManager::getPathWithName(std::string const& container, std::string const& name)
+{
+    std::shared_lock lock(m_collectionMutex);
+    return getPathWithName(m_pathCollection[container], name);
 }
 
 //-------------------------------------------------------------

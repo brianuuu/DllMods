@@ -61,7 +61,7 @@ struct PathFollowData
 
 class PathManager
 {
-public:
+private:
 	static bool xmlTextToVector3f(std::string str, Eigen::Vector3f& v);
 	static bool xmlTextToQuaternionf(std::string str, Eigen::Quaternionf& q);
 	static void applyTransformationToVector(PathData const& pathData, Eigen::Vector3f& v);
@@ -72,8 +72,19 @@ public:
 	static tinyxml2::XMLError parsePathXml(PathDataCollection& collection, bool closedPaths, char const* pDataOrFileName, size_t pDataSize = 0);
 	static PathData const& getPathWithName(PathDataCollection const& collection, std::string const& name);
 
+public:
+	static bool requestPath(std::string const& container);
+	static PathData const& getPathWithName(std::string const& container, std::string const& name);
+
 	static void followAdvance(PathFollowData& followData, float dt);
 	static void followSetProp(PathFollowData& followData, float prop);
 	static void calculateFinal(PathFollowData& followData);
+
+private:
+	static std::mutex m_requestMutex;
+	static std::set<std::string> m_pathRequested;
+
+	static std::shared_mutex m_collectionMutex;
+	static std::map<std::string, PathDataCollection> m_pathCollection;
 };
 

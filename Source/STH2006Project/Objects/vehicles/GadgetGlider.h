@@ -58,7 +58,6 @@ private:
 	float m_hp = 100.0f;
 	float m_explodeTimer = 0.0f;
 
-	PathDataCollection m_path;
 	PathFollowData m_followData;
 
 	hh::math::CVector2 m_steer = hh::math::CVector2::Zero();

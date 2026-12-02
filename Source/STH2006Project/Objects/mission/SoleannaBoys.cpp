@@ -149,7 +149,8 @@ HOOK(void, __fastcall, SoleannaBoys_MsgNotifyObjectEvent, 0xEA4F50, Sonic::CGame
 		{
 			if (SoleannaBoys::m_paths.empty())
 			{
-				if (!PathManager::parsePathXml(SoleannaBoys::m_paths, true, (Application::getModDirString() + "Assets\\Stage\\SoleannaBoysChallenge.path.xml").c_str()) == tinyxml2::XML_SUCCESS)
+				// TODO:
+				//if (!PathManager::parsePathXml(SoleannaBoys::m_paths, true, (Application::getModDirString() + "Assets\\Stage\\SoleannaBoysChallenge.path.xml").c_str()) == tinyxml2::XML_SUCCESS)
 				{
 					MessageBox(NULL, L"Failed to parse SoleannaBoysChallenge.path.xml", NULL, MB_ICONERROR);
 				}

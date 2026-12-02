@@ -178,10 +178,8 @@ void SoleannaCar::AddCallback
 
 	if (m_Data.m_Speed != 0.0f && !m_Data.m_PathContainer->m_pMember->m_DefaultValueName.empty() && !m_Data.m_PathName->m_pMember->m_DefaultValueName.empty())
 	{
-		bool const valid = PathManager::parsePathXml(m_path, false, (Application::getModDirString() + "Assets\\Stage\\" + m_Data.m_PathContainer->m_pMember->m_DefaultValueName.c_str() + ".path.xml").c_str()) == tinyxml2::XML_SUCCESS;
-		if (!valid || m_path.empty())
+		if (!PathManager::requestPath(m_Data.m_PathContainer->m_pMember->m_DefaultValueName.c_str()))
 		{
-			MessageBox(NULL, L"Failed to parse SoleannaCar path", NULL, MB_ICONERROR);
 			Kill();
 			return;
 		}
@@ -189,7 +187,7 @@ void SoleannaCar::AddCallback
 		m_followData.m_yawOnly = false;
 		m_followData.m_speed = m_Data.m_Speed;
 		m_followData.m_loop = true;
-		m_followData.m_pPathData = &PathManager::getPathWithName(m_path, m_Data.m_PathName->m_pMember->m_DefaultValueName.c_str());
+		m_followData.m_pPathData = &PathManager::getPathWithName(m_Data.m_PathContainer->m_pMember->m_DefaultValueName.c_str(), m_Data.m_PathName->m_pMember->m_DefaultValueName.c_str());
 
 		m_followData.m_rotation = Eigen::Quaternionf::Identity();
 		m_followData.m_position = m_followData.m_pPathData->m_knots[0].m_point;
