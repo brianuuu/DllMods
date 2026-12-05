@@ -27,6 +27,11 @@ bool WvoJumpSplinterPart::SetAddRenderables
 	m_spModel->BindMatrixNode(m_spMatrixNodeTransform);
 	Sonic::CGameObject::AddRenderable("Object", m_spModel, m_castShadow);
 
+	// player attach
+	auto const attachNode = m_spModel->GetNode("Character");
+	m_spPlayerNode = boost::make_shared<Sonic::CMatrixNodeTransform>();
+	m_spPlayerNode->SetParent(attachNode.get());
+
 	// animations
 	m_spAnimPose = boost::make_shared<Hedgehog::Animation::CAnimationPose>(in_spDatabase, m_name.c_str());
 	std::vector<hh::anim::SMotionInfo> entries = std::vector<hh::anim::SMotionInfo>(0, { "","" });
@@ -70,12 +75,11 @@ void WvoJumpSplinterPart::UpdateParallel
 	m_spAnimPose->Update(in_rUpdateInfo.DeltaTime);
 }
 
-hh::mr::CTransform WvoJumpSplinterPart::GetAttachTransform() const
+hh::mr::CTransform WvoJumpSplinterPart::GetPlayerTransform() const
 {
-	auto const attachNode = m_spModel->GetNode("Attach");
 	hh::mr::CTransform startTrans;
-	startTrans.m_Rotation = attachNode->GetWorldMatrix().rotation();
-	startTrans.m_Position = attachNode->GetWorldMatrix().translation();
+	startTrans.m_Rotation = m_spPlayerNode->GetWorldMatrix().rotation();
+	startTrans.m_Position = m_spPlayerNode->GetWorldMatrix().translation();
 	return startTrans;
 }
 

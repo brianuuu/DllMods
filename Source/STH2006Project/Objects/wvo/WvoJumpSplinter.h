@@ -15,6 +15,7 @@ private:
 
 	boost::shared_ptr<hh::mr::CSingleElement> m_spModel;
 	boost::shared_ptr<hh::anim::CAnimationPose> m_spAnimPose;
+	boost::shared_ptr<Sonic::CMatrixNodeTransform> m_spPlayerNode;
 
 public:
 	WvoJumpSplinterPart(std::string const& name, hh::mr::CTransform const& startTrans, bool castShadow);
@@ -30,7 +31,7 @@ public:
 
 	// API
 	void Start() { m_started = true; }
-	hh::mr::CTransform GetAttachTransform() const;
+	hh::mr::CTransform GetPlayerTransform() const;
 };
 
 class WvoJumpSplinter : public Sonic::CObjectBase, public Sonic::CSetObjectListener
