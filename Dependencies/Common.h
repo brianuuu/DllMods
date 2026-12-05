@@ -1489,11 +1489,35 @@ static bool IsAnimationFinished
 	Sonic::CAnimationStateMachine const* pStateMachine
 )
 {
-	static void* const pfIsPlayerAnimationFinished = (void*)0xCDF4C0;
+	static void* const pfIsAnimationFinished = (void*)0xCDF4C0;
 	__asm
 	{
 		mov     esi, pStateMachine
-		call	[pfIsPlayerAnimationFinished]
+		call	[pfIsAnimationFinished]
+	}
+}
+
+static bool IsAnimationValid
+(
+	Sonic::CAnimationStateMachine const* pStateMachine,
+	hh::base::CSharedString const& name
+)
+{
+	uint32_t dummy = 0;
+	static void* const pfIsAnimationValid = (void*)0x50BC30;
+	__asm
+	{
+		mov		esi, pStateMachine
+		add		esi, 60h
+		mov		edi, name
+		lea		ecx, [dummy]
+		push	ecx
+		call	[pfIsAnimationValid]
+
+		mov		edx, pStateMachine
+		mov		edx, [edx + 64h]
+		cmp		edx, [eax]
+		setne	al
 	}
 }
 
