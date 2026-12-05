@@ -53,7 +53,7 @@ bool WvoOrca::SetAddRenderables
 	const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase
 )
 {
-	// net
+	// model
 	hh::mr::CMirageDatabaseWrapper wrapper(in_spDatabase.get());
 	boost::shared_ptr<hh::mr::CModelData> spModelData = wrapper.GetModelData("wvo_obj_orca", 0);
 	m_spModel = boost::make_shared<hh::mr::CSingleElement>(spModelData);
@@ -119,6 +119,15 @@ bool WvoOrca::SetAddColliders
 		auto const playerNode = m_spModel->GetNode("Character");
 		hk2010_2_0::hkpSphereShape* playerShape = new hk2010_2_0::hkpSphereShape(0.5f);
 		AddEventCollision("Player", playerShape, *(int*)0x1E0AFD8, true, playerNode); // ColID_PlayerEvent
+
+		m_spSonicControlNode = boost::make_shared<Sonic::CMatrixNodeTransform>();
+		m_spSonicControlNode->SetParent(playerNode.get());
+
+		auto const* context = Sonic::Player::CPlayerSpeedContext::GetInstance();
+		bool const valid = Common::IsAnimationValid(context->m_pPlayer->m_spAnimationStateMachine.get(), "Rodeo");
+		m_spSonicControlNode->m_Transform.SetRotation(Eigen::AngleAxisf(PI_F * (valid ? 0.5f : 1.0f), hh::math::CVector::UnitX()) * hh::math::CQuaternion::Identity());
+		m_spSonicControlNode->m_Transform.SetPosition(valid ? hh::math::CVector::Zero() : hh::math::CVector(0.0f, 1.0f, 0.0f));
+		m_spSonicControlNode->NotifyChanged();
 	}
 
 	return true;
@@ -219,8 +228,20 @@ bool WvoOrca::ProcessMessage
 			}
 			else if (msg.m_Symbol == "Player")
 			{
-				// TODO:
+				m_started = true;
+				m_playerID = msg.m_SenderActorID;
+				SendMessageImm(m_playerID, Sonic::Message::MsgStartExternalControl(m_spSonicControlNode, false, false));
+				
+				auto const* context = Sonic::Player::CPlayerSpeedContext::GetInstance();
+				bool const valid = Common::IsAnimationValid(context->m_pPlayer->m_spAnimationStateMachine.get(), "Rodeo");
+				SendMessageImm(m_playerID, Sonic::Message::MsgChangeMotionInExternalControl(valid ? "Rodeo" : "UpReelStart", true));
 			}
+			return true;
+		}
+
+		if (message.Is<Sonic::Message::MsgExitedExternalControl>())
+		{
+			m_playerID = 0;
 			return true;
 		}
 	}

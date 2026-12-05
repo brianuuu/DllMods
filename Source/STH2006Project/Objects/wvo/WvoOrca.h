@@ -40,6 +40,9 @@ private:
 	boost::shared_ptr<Sonic::CRigidBody> m_spRigidBody;
 	boost::shared_ptr<hh::anim::CAnimationPose> m_spAnimPose;
 
+	uint32_t m_playerID = 0u;
+	boost::shared_ptr<Sonic::CMatrixNodeTransform> m_spSonicControlNode;
+
 public:
 	void InitializeEditParam(Sonic::CEditParam& in_rEditParam) override;
 	bool SetAddRenderables(Sonic::CGameDocument* in_pGameDocument, const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
