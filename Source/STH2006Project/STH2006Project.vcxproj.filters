@@ -103,6 +103,7 @@
     <ClCompile Include="Objects\wvo\WvoRevolvingNet.cpp" />
     <ClCompile Include="Objects\cmn\GenericDoor.cpp" />
     <ClCompile Include="Objects\wvo\WvoOrca.cpp" />
+    <ClCompile Include="Objects\wvo\WvoJumpSplinter.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Configuration.h" />
@@ -176,6 +177,7 @@
     <ClInclude Include="Objects\wvo\WvoRevolvingNet.h" />
     <ClInclude Include="Objects\cmn\GenericDoor.h" />
     <ClInclude Include="Objects\wvo\WvoOrca.h" />
+    <ClInclude Include="Objects\wvo\WvoJumpSplinter.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="imgui">

@@ -251,6 +251,7 @@
       </ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Objects\cmn\GenericDoor.cpp" />
+    <ClCompile Include="Objects\wvo\WvoJumpSplinter.cpp" />
     <ClCompile Include="Objects\wvo\WvoOrca.cpp" />
     <ClCompile Include="Objects\wvo\WvoRevolvingNet.cpp" />
     <ClCompile Include="Utils\bbValidator.cpp" />
@@ -334,6 +335,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Objects\cmn\GenericDoor.h" />
+    <ClInclude Include="Objects\wvo\WvoJumpSplinter.h" />
     <ClInclude Include="Objects\wvo\WvoOrca.h" />
     <ClInclude Include="Objects\wvo\WvoRevolvingNet.h" />
     <ClInclude Include="Utils\bbValidator.h" />

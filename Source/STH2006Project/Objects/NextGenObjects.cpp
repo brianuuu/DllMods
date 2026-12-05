@@ -35,6 +35,7 @@
 #include "vehicles/GadgetGlider.h"
 #include "vehicles/GadgetJeep.h"
 
+#include "wvo/WvoJumpSplinter.h"
 #include "wvo/WvoOrca.h"
 #include "wvo/WvoRevolvingNet.h"
 
@@ -159,6 +160,7 @@ void NextGenObjects::applyPatches()
     SoleannaCar::registerObject();
 
     // wvo
+    WvoJumpSplinter::registerObject();
     WvoOrca::registerObject();
     WvoRevolvingNet::registerObject();
 }
