@@ -27,6 +27,7 @@ const char* volatile const AnimationSetPatcher::SkyGemLoop = "SkyGemLoop";
 const char* volatile const AnimationSetPatcher::SkyGemEnd = "SkyGemEnd";
 
 const char* volatile const AnimationSetPatcher::FloatingBoost = "FloatingBoost";
+const char* volatile const AnimationSetPatcher::Rodeo = "Rodeo";
 
 const char* volatile const AnimationSetPatcher::SpinFast = "SpinFast";
 const char* volatile const AnimationSetPatcher::ChaosAttack[5] =
@@ -547,6 +548,10 @@ void AnimationSetPatcher::applyPatches()
             m_newAnimationData.emplace_back(RunResultLoop, "sn_result_run_loop", 1.0f, true, nullptr);
         }
 
+        // Wave Ocean
+        m_newAnimationData.emplace_back(Rodeo, "sn_rodeo_l_Root", 1.0f, true, nullptr);
+        m_newAnimationDataSuper.emplace_back(Rodeo, "sn_rodeo_l_Root", 1.0f, true, nullptr);
+
         // Brake flip (for 06 physics)
         m_newAnimationData.emplace_back(BrakeFlip, "sn_brake_flip", 1.0f, false, nullptr);
 
@@ -606,6 +611,10 @@ void AnimationSetPatcher::applyPatches()
             WRITE_MEMORY(0x1272D28, char*, sn_boost_float_loop);
             WRITE_MEMORY(0x1272D9C, char*, sn_boost_float_loop);
         }
+
+        // Wave Ocean
+        m_newAnimationData.emplace_back(Rodeo, "sh_rodeo_l_Root", 1.0f, true, nullptr);
+        m_newAnimationDataSuper.emplace_back(Rodeo, "sh_rodeo_l_Root", 1.0f, true, nullptr);
 
         // Alt animation for Drifting
         m_newAnimationData.emplace_back(SpinFast, "sn_ball_loop", 1.5f, true, nullptr);
