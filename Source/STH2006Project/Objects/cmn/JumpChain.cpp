@@ -34,6 +34,14 @@ void JumpChain::InitializeEditParam
 	in_rEditParam.CreateParamBase(Sonic::CParamTarget::Create(&m_Data.m_WvoJumpSplinterID), "WvoJumpSplinterID");
 }
 
+void JumpChain::SetAddUpdateUnit
+(
+	Sonic::CGameDocument* in_pGameDocument
+)
+{
+	in_pGameDocument->AddUpdateUnit("1", this);
+}
+
 bool JumpChain::SetAddColliders
 (
 	const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase
@@ -231,6 +239,9 @@ void JumpChain::ClingToTarget()
 	hh::mr::CTransform const transform = GetTargetTransform();
 	m_spSonicControlNode->m_Transform.SetRotationAndPosition(transform.m_Rotation, transform.m_Position);
 	m_spSonicControlNode->NotifyChanged();
+
+	// force player position to update so it doesn't lag behind
+	Common::SetPlayerPosition(m_spSonicControlNode->m_Transform.m_Position);
 }
 
 bool JumpChain::CanAutoJump() const

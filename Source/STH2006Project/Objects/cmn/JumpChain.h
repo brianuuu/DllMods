@@ -44,6 +44,7 @@ private:
 
 public:
 	void InitializeEditParam(Sonic::CEditParam& in_rEditParam) override;
+	void SetAddUpdateUnit(Sonic::CGameDocument* in_pGameDocument) override;
 	bool SetAddColliders(const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
 	void SetUpdateParallel(const Hedgehog::Universe::SUpdateInfo& in_rUpdateInfo) override;
 	void GetObjectTriggerType(hh::vector<uint32_t>& in_rTriggerTypeList) override;
