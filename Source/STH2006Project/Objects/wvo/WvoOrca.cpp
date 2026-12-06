@@ -117,9 +117,6 @@ bool WvoOrca::SetAddColliders
 	if (m_Data.m_CanGrab)
 	{
 		auto const playerNode = m_spModel->GetNode("Character");
-		hk2010_2_0::hkpSphereShape* playerShape = new hk2010_2_0::hkpSphereShape(0.5f);
-		AddEventCollision("Player", playerShape, *(int*)0x1E0AFD8, true, playerNode); // ColID_PlayerEvent
-
 		m_spSonicControlNode = boost::make_shared<Sonic::CMatrixNodeTransform>();
 		m_spSonicControlNode->SetParent(playerNode.get());
 
@@ -128,6 +125,9 @@ bool WvoOrca::SetAddColliders
 		m_spSonicControlNode->m_Transform.SetRotation(Eigen::AngleAxisf(PI_F * (valid ? 0.5f : 1.0f), hh::math::CVector::UnitX()) * hh::math::CQuaternion::Identity());
 		m_spSonicControlNode->m_Transform.SetPosition(valid ? hh::math::CVector::Zero() : hh::math::CVector(0.0f, 1.0f, 0.0f));
 		m_spSonicControlNode->NotifyChanged();
+
+		hk2010_2_0::hkpSphereShape* playerShape = new hk2010_2_0::hkpSphereShape(0.5f);
+		AddEventCollision("Player", playerShape, *(int*)0x1E0AFD8, true, m_spSonicControlNode); // ColID_PlayerEvent
 	}
 
 	return true;
