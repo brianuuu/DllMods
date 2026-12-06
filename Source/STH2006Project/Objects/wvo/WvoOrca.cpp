@@ -244,6 +244,15 @@ bool WvoOrca::ProcessMessage
 			m_playerID = 0;
 			return true;
 		}
+
+		if (message.Is<Sonic::Message::MsgGetJumpChainTransform>())
+		{
+			auto& msg = static_cast<Sonic::Message::MsgGetJumpChainTransform&>(message);
+			*msg.m_pPosition = m_spSonicControlNode->GetWorldMatrix().translation();
+			*msg.m_pRotation = hh::math::CQuaternion::Identity();
+
+			return true;
+		}
 	}
 
 	return Sonic::CObjectBase::ProcessMessage(message, flag);

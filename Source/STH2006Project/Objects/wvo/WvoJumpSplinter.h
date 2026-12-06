@@ -21,7 +21,6 @@ public:
 	WvoJumpSplinterPart(std::string const& name, hh::mr::CTransform const& startTrans, bool castShadow);
 
 	bool SetAddRenderables(Sonic::CGameDocument* in_pGameDocument, const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
-	bool ProcessMessage(Hedgehog::Universe::Message& message, bool flag) override;
 	void UpdateParallel(const Hedgehog::Universe::SUpdateInfo& in_rUpdateInfo) override;
 
 	// from IAnimationContext

@@ -31,6 +31,7 @@ void JumpChain::InitializeEditParam
 	in_rEditParam.CreateParamFloat(&m_Data.m_SquatEndSpeed, "SquatEndSpeed");
 	in_rEditParam.CreateParamFloat(&m_Data.m_FailOutOfControl, "FailOutOfControl");
 	in_rEditParam.CreateParamBool(&m_Data.m_AutoStart, "AutoStart");
+	in_rEditParam.CreateParamBase(Sonic::CParamTarget::Create(&m_Data.m_WvoJumpSplinterID), "WvoJumpSplinterID");
 }
 
 bool JumpChain::SetAddColliders
@@ -67,16 +68,8 @@ void JumpChain::SetUpdateParallel
 		if (m_timer > c_maxClingTime)
 		{
 			// push Sonic out
-			hh::math::CQuaternion rotation;
-			if (m_targetIndex == -1)
-			{
-				rotation = m_spMatrixNodeTransform->m_Transform.m_Rotation;
-			}
-			else
-			{
-				Common::fSendMessageToSetObject(this, m_Data.m_TargetList->m_List.at(m_targetIndex), boost::make_shared<Sonic::Message::MsgGetRotation>(&rotation));
-			}
-			hh::math::CVector const upAxis = rotation * hh::math::CVector::UnitY();
+			hh::mr::CTransform const transform = GetTargetTransform();
+			hh::math::CVector const upAxis = transform.m_Rotation * hh::math::CVector::UnitY();
 
 			// no input fall down
 			SendMessageImm(m_playerID, boost::make_shared<Sonic::Message::MsgFinishExternalControl>(Sonic::Message::MsgFinishExternalControl::EChangeState::FALL));
@@ -101,6 +94,12 @@ void JumpChain::SetUpdateParallel
 					SharedPtrTypeless soundHandle;
 					Common::SonicContextPlaySound(soundHandle, 2002027, 1);
 					Common::SonicContextPlayVoice(soundHandle, 3002000, 0);
+				}
+
+				// send event at the start
+				if (m_targetIndex == -1)
+				{
+					Common::fEventTrigger(this, 4);
 				}
 
 				// launch to next target
@@ -128,19 +127,18 @@ void JumpChain::SetUpdateParallel
 	// no else if, we want to launch Sonic immediately after input
 	if (m_state == (int)State::Launch || m_state == (int)State::LaunchFar)
 	{
-		if (m_state == (int)State::Launch && m_timer > c_spinTime)
+		if (m_state == (int)State::Launch && m_timer > c_spinTime && m_Data.m_WvoJumpSplinterID == 0)
 		{
 			SendMessageImm(m_playerID, Sonic::Message::MsgChangeMotionInExternalControl("FallFast"));
 			m_state = (int)State::LaunchFar;
 		}
 
-		hh::math::CVector targetPosition;
-		Common::fSendMessageToSetObject(this, m_Data.m_TargetList->m_List.at(m_targetIndex), boost::make_shared<Sonic::Message::MsgGetPosition>(&targetPosition));
-
-		hh::math::CVector const dir = targetPosition - m_spSonicControlNode->m_Transform.m_Position;
+		hh::mr::CTransform const transform = GetTargetTransform();
+		hh::math::CVector const dir = transform.m_Position - m_spSonicControlNode->m_Transform.m_Position;
 		if (dir.norm() <= m_Data.m_LaunchSpeed * in_rUpdateInfo.DeltaTime)
 		{
-			if (m_targetIndex < m_Data.m_TargetList->m_List.size() - 1 // all middle targets
+			if ((m_Data.m_WvoJumpSplinterID && m_targetIndex < 4) // cling for all splinter targets
+			 || (!m_Data.m_TargetList->m_List.empty() && m_targetIndex < m_Data.m_TargetList->m_List.size() - 1) // all middle targets
 			 || (m_Data.m_SquatEndSpeed > 0.0f && m_targetIndex == m_Data.m_TargetList->m_List.size() - 1)) // mach speed cling to last target
 			{
 				// cling to next target
@@ -166,6 +164,14 @@ void JumpChain::SetUpdateParallel
 	}
 }
 
+void JumpChain::GetObjectTriggerType
+(
+	hh::vector<uint32_t>& in_rTriggerTypeList
+)
+{
+	in_rTriggerTypeList.push_back(4);
+}
+
 bool JumpChain::ProcessMessage
 (
 	Hedgehog::Universe::Message& message, 
@@ -179,7 +185,7 @@ bool JumpChain::ProcessMessage
 
 	if (message.Is<Sonic::Message::MsgHitEventCollision>())
 	{
-		if (m_state == (int)State::Idle && m_Data.m_LaunchSpeed > 0.0f && !m_Data.m_TargetList->m_List.empty())
+		if (m_state == (int)State::Idle && m_Data.m_LaunchSpeed > 0.0f && (!m_Data.m_TargetList->m_List.empty() || m_Data.m_WvoJumpSplinterID))
 		{
 			m_playerID = message.m_SenderActorID;
 			m_targetIndex = -1;
@@ -222,24 +228,33 @@ void JumpChain::StartCling()
 
 void JumpChain::ClingToTarget()
 {
-	if (m_targetIndex == -1)
-	{
-		// cling to itself
-		m_spSonicControlNode->m_Transform = m_spMatrixNodeTransform->m_Transform;
-	}
-	else
-	{
-		// cling to current target
-		hh::math::CQuaternion targetRotation;
-		Common::fSendMessageToSetObject(this, m_Data.m_TargetList->m_List.at(m_targetIndex), boost::make_shared<Sonic::Message::MsgGetRotation>(&targetRotation));
-		hh::math::CVector targetPosition;
-		Common::fSendMessageToSetObject(this, m_Data.m_TargetList->m_List.at(m_targetIndex), boost::make_shared<Sonic::Message::MsgGetPosition>(&targetPosition));
-		m_spSonicControlNode->m_Transform.SetRotationAndPosition(targetRotation, targetPosition);
-	}
+	hh::mr::CTransform const transform = GetTargetTransform();
+	m_spSonicControlNode->m_Transform.SetRotationAndPosition(transform.m_Rotation, transform.m_Position);
 	m_spSonicControlNode->NotifyChanged();
 }
 
 bool JumpChain::CanAutoJump() const
 {
 	return m_Data.m_AutoStart && m_targetIndex == -1;
+}
+
+hh::mr::CTransform JumpChain::GetTargetTransform()
+{
+	if (m_targetIndex == -1)
+	{
+		return m_spMatrixNodeTransform->m_Transform;
+	}
+	else if (m_Data.m_WvoJumpSplinterID)
+	{
+		hh::mr::CTransform transform;
+		Common::fSendMessageToSetObject(this, m_Data.m_WvoJumpSplinterID, boost::make_shared<Sonic::Message::MsgGetJumpChainTransform>(&transform.m_Position, &transform.m_Rotation, m_targetIndex));
+		return transform;
+	}
+	else
+	{
+		hh::mr::CTransform transform;
+		Common::fSendMessageToSetObject(this, m_Data.m_TargetList->m_List.at(m_targetIndex), boost::make_shared<Sonic::Message::MsgGetPosition>(&transform.m_Position));
+		Common::fSendMessageToSetObject(this, m_Data.m_TargetList->m_List.at(m_targetIndex), boost::make_shared<Sonic::Message::MsgGetRotation>(&transform.m_Rotation));
+		return transform;
+	}
 }

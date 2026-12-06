@@ -30,6 +30,7 @@ private:
 		float m_SquatEndSpeed = 0.0f; // >0: mach speed
 		float m_FailOutOfControl = 0.0f;
 		bool m_AutoStart = false;
+		uint32_t m_WvoJumpSplinterID = 0u;
 	} m_Data;
 
 private:
@@ -45,11 +46,13 @@ public:
 	void InitializeEditParam(Sonic::CEditParam& in_rEditParam) override;
 	bool SetAddColliders(const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
 	void SetUpdateParallel(const Hedgehog::Universe::SUpdateInfo& in_rUpdateInfo) override;
+	void GetObjectTriggerType(hh::vector<uint32_t>& in_rTriggerTypeList) override;
 	bool ProcessMessage(Hedgehog::Universe::Message& message, bool flag) override;
 
 private:
 	void StartCling();
 	void ClingToTarget();
 	bool CanAutoJump() const;
+	hh::mr::CTransform GetTargetTransform();
 };
 

@@ -50,20 +50,6 @@ bool WvoJumpSplinterPart::SetAddRenderables
 	return true;
 }
 
-bool WvoJumpSplinterPart::ProcessMessage
-(
-	Hedgehog::Universe::Message& message, 
-	bool flag
-)
-{
-	if (flag)
-	{
-		
-	}
-
-	return Sonic::CObjectBase::ProcessMessage(message, flag);
-}
-
 void WvoJumpSplinterPart::UpdateParallel
 (
 	const Hedgehog::Universe::SUpdateInfo& in_rUpdateInfo
@@ -199,6 +185,29 @@ bool WvoJumpSplinter::ProcessMessage
 					m_parts[i]->Start();
 				}
 			}
+			return true;
+		}
+
+		if (message.Is<Sonic::Message::MsgGetJumpChainTransform>())
+		{
+			auto& msg = static_cast<Sonic::Message::MsgGetJumpChainTransform&>(message);
+			if (msg.m_Index == 4)
+			{
+				if (!Common::fSendMessageToSetObject(this, m_Data.m_TargetID, boost::make_shared<Sonic::Message::MsgGetJumpChainTransform>(msg.m_pPosition, msg.m_pRotation)))
+				{
+					// if not Orca fallback to object transform
+					Common::fSendMessageToSetObject(this, m_Data.m_TargetID, boost::make_shared<Sonic::Message::MsgGetPosition>(msg.m_pPosition));
+					Common::fSendMessageToSetObject(this, m_Data.m_TargetID, boost::make_shared<Sonic::Message::MsgGetRotation>(msg.m_pRotation));
+				}
+			}
+			else
+			{
+				// splinter parts
+				hh::mr::CTransform const transform = m_parts[msg.m_Index]->GetPlayerTransform();
+				*msg.m_pPosition = transform.m_Position;
+				*msg.m_pRotation = transform.m_Rotation;
+			}
+
 			return true;
 		}
 	}
