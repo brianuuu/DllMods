@@ -1265,7 +1265,7 @@ inline void fEventTrigger(void* This, int Event)
 	fpEventTrigger(This, Event);
 }
 
-inline void fSendMessageToSetObject
+inline bool fSendMessageToSetObject
 (
 	Hedgehog::Universe::CMessageActor* messageActor,
 	uint32_t setObjectID,
@@ -1280,7 +1280,7 @@ inline void fSendMessageToSetObject
 	);
 
 	Sonic::CGameDocument* gameDocument = Sonic::CGameDocument::GetInstance().get().get();
-	fpSendMessageToSetObject(messageActor, gameDocument->m_pGameActParameter->m_pSetObjectManager, setObjectID, message);
+	return fpSendMessageToSetObject(messageActor, gameDocument->m_pGameActParameter->m_pSetObjectManager, setObjectID, message);
 }
 
 static void fDestroyGameObject
