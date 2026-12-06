@@ -550,7 +550,7 @@ void AnimationSetPatcher::applyPatches()
 
         // Wave Ocean
         m_newAnimationData.emplace_back(Rodeo, "sn_rodeo_l_Root", 1.0f, true, nullptr);
-        m_newAnimationDataSuper.emplace_back(Rodeo, "sn_rodeo_l_Root", 1.0f, true, nullptr);
+        m_newAnimationDataSuper.emplace_back(Rodeo, "ssn_rodeo_l_Root", 1.0f, true, nullptr);
 
         // Brake flip (for 06 physics)
         m_newAnimationData.emplace_back(BrakeFlip, "sn_brake_flip", 1.0f, false, nullptr);
