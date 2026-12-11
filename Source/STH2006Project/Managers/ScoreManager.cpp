@@ -214,23 +214,9 @@ HOOK(void, __fastcall, ScoreManager_GetSuperRing, 0x11F2F10, Sonic::CGameObject*
 	originalScoreManager_GetSuperRing(This, Edx, message);
 }
 
-HOOK(void, __fastcall, ScoreManager_GetPhysicsMsgNotifyObjectEvent, 0xEA4F50, Sonic::CGameObject* This, void* Edx, Sonic::Message::MsgNotifyObjectEvent& message)
-{
-	if (message.m_Event == 12)
-	{
-		std::string name(*(char**)((uint32_t)This + 0x130));
-		int fakeEnemyType = ChaosEnergy::getFakeEnemyType(name);
-		if (fakeEnemyType)
-		{
-			ScoreManager::addEnemyChain(This->m_ActorID);
-		}
-	}
-
-	originalScoreManager_GetPhysicsMsgNotifyObjectEvent(This, Edx, message);
-}
-
 HOOK(void, __stdcall, ScoreManager_GetPhysics, 0xEA49B0, uint32_t This, int a2, void* a3, bool a4)
 {
+	// TODO: update filter
 	static std::vector<std::string> const filterList =
 	{
 		"sfx",
@@ -273,12 +259,7 @@ HOOK(void, __stdcall, ScoreManager_GetPhysics, 0xEA49B0, uint32_t This, int a2, 
 		if (!a4 || *(uint32_t*)(This + 0x108) == 1)
 		{
 			std::string name(*(char**)(This + 0x130));
-			int fakeEnemyType = ChaosEnergy::getFakeEnemyType(name);
-			if (fakeEnemyType)
-			{
-				ScoreManager::addScore(fakeEnemyType == 1 ? ScoreType::ST_enemySmall : ScoreType::ST_enemyMedium, actorID);
-			}
-			else if (name == "twn_obj_barricade")
+			if (name == "twn_obj_barricade")
 			{
 				ScoreManager::addScore(ScoreType::ST_barricade, actorID);
 			}
@@ -500,7 +481,6 @@ void ScoreManager::applyPatches()
 	INSTALL_HOOK(ScoreManager_GetItem);
 	INSTALL_HOOK(ScoreManager_GetRing);
 	INSTALL_HOOK(ScoreManager_GetSuperRing);
-	INSTALL_HOOK(ScoreManager_GetPhysicsMsgNotifyObjectEvent);
 	INSTALL_HOOK(ScoreManager_GetPhysics);
 	WRITE_JUMP(0x115A8F6, ScoreManager_GetRainbow);
 	INSTALL_HOOK(ScoreManager_GetMissionDashRing);

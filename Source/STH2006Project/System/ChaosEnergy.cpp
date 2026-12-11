@@ -18,46 +18,6 @@ HOOK(void, __fastcall, ChaosEnergy_MsgGetHudPosition, 0x1096790, void* This, voi
 	originalChaosEnergy_MsgGetHudPosition(This, Edx, message);
 }
 
-HOOK(void, __stdcall, ChaosEnergy_PhysicsReward, 0xEA49B0, uint32_t This, int a2, void* a3, bool a4)
-{
-	// Check if it's a breakable object
-	if (!*(bool*)(This + 0x120))
-	{
-		if (!a4 || *(uint32_t*)(This + 0x108) == 1)
-		{
-			std::string name(*(char**)(This + 0x130));
-			int fakeEnemyType = ChaosEnergy::getFakeEnemyType(name);
-			if (fakeEnemyType)
-			{
-				float* pos = (float*)((*(uint32_t*)(This + 0xB8)) + 0x70);
-				Common::SpawnBoostParticle((uint32_t**)This, hh::math::CVector(pos[0], pos[1], pos[2]), fakeEnemyType);
-			}
-		}
-	}
-
-	originalChaosEnergy_PhysicsReward(This, a2, a3, a4);
-}
-
-HOOK(bool, __fastcall, ChaosEnergy_CObjectPhysicsProcessMessage, 0xEA5370, hh::fnd::CMessageActor* This, void* Edx, hh::fnd::Message& message, bool flag)
-{
-	if (flag && message.Is<Sonic::Message::MsgGetEnemyType>())
-	{
-		auto& msg = static_cast<Sonic::Message::MsgGetEnemyType&>(message);
-
-		uint32_t pObjectBase = (uint32_t)static_cast<Sonic::CObjectBase*>(This);
-		std::string name(*(char**)(pObjectBase + 0x130));
-		int fakeEnemyType = ChaosEnergy::getFakeEnemyType(name);
-		if (fakeEnemyType)
-		{
-			*msg.m_pType = 2;
-		}
-
-		return true;
-	}
-
-	return originalChaosEnergy_CObjectPhysicsProcessMessage(This, Edx, message, flag);
-}
-
 void __declspec(naked) setChaosEnergySfxPfx()
 {
 	static uint32_t returnAddress = 0x112459F;
@@ -187,10 +147,6 @@ void ChaosEnergy::applyPatches()
 	static float const ChaosEnergyRecoveryRate3 = 0.1f; // EnemyBonus (0.02 default)
 	WRITE_MEMORY(0xD96736, float*, &ChaosEnergyRecoveryRate3);
 	WRITE_MEMORY(0xE60C94, float*, &ChaosEnergyRecoveryRate3);
-
-	// Spawn Chaos Energy on fake enemy object physics
-	INSTALL_HOOK(ChaosEnergy_PhysicsReward);
-	INSTALL_HOOK(ChaosEnergy_CObjectPhysicsProcessMessage);
 }
 
 uint32_t __fastcall ChaosEnergy::getEnemyChaosEnergyTypeImpl(uint32_t pCEnemyBase, uint32_t amount)
@@ -212,56 +168,4 @@ void __fastcall ChaosEnergy::playChaosEnergyPfx(bool isLightcore)
 	static SharedPtrTypeless pfxHandle;
 	void* matrixNode = (void*)((uint32_t)*PLAYER_CONTEXT + 0x30);
 	Common::fCGlitterCreate(*PLAYER_CONTEXT, pfxHandle, matrixNode, isLightcore ? "ef_if_hud_yh1_lightcore_get" : "ef_if_hud_yh1_boostenergy_get" , 1);
-}
-
-int ChaosEnergy::getFakeEnemyType(std::string const& name)
-{
-	// Return if provided object physics name is one of the fake enemies
-
-	static std::vector<std::string> const fakeBigEnemyList =
-	{
-		"en_eBuster",
-	};
-
-	static std::vector<std::string> const fakeMediumEnemyList =
-	{
-		"en_eLancer",
-		"en_eArmor",
-		"en_eSweeper", // stealth
-		"en_eChaser",
-		"en_eCommander",
-	};
-
-	// Special case for Egg Chaser exploding
-	if (name.find("enm_eggchaser") != std::string::npos)
-	{
-		return 1;
-	}
-
-	// all fake enemy must have "en_e" and "_col" in their name
-	if (name.find("en_e") != std::string::npos && name.find("_col") != std::string::npos)
-	{
-		// Type big enemies
-		for (std::string const& enemy : fakeBigEnemyList)
-		{
-			if (name.find(enemy) != std::string::npos)
-			{
-				return 3;
-			}
-		}
-
-		// Type medium enemies
-		for (std::string const& enemy : fakeMediumEnemyList)
-		{
-			if (name.find(enemy) != std::string::npos)
-			{
-				return 2;
-			}
-		}
-	
-		// Other fake enemies, all type small
-		return 1;
-	}
-
-	return 0;
 }

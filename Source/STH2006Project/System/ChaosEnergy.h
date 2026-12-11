@@ -13,7 +13,5 @@ public:
 	static uint32_t __fastcall getEnemyChaosEnergyTypeImpl(uint32_t pCEnemyBase, uint32_t amount);
 
 	static void __fastcall playChaosEnergyPfx(bool isLightcore);
-
-	static int getFakeEnemyType(std::string const& name);
 };
 
