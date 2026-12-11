@@ -321,7 +321,7 @@ bool MephilesShadow::ProcessMessage
 		if (message.Is<Sonic::Message::MsgGetLockOnType>())
 		{
 			auto& msg = static_cast<Sonic::Message::MsgGetLockOnType&>(message);
-			*msg.m_pType = LockOnType::Enemy;
+			*msg.m_pType = LockOnType::LOT_Enemy;
 			return true;
 		}
 

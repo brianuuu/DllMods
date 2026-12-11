@@ -706,7 +706,7 @@ HOOK(int32_t*, __fastcall, NextGenShadow_CSonicStateHomingAttackAfterBegin, 0x11
     if (!context->StateFlag(eStateFlag_EnableHomingAttackOnDiving) && !context->StateFlag(eStateFlag_KeepRunning) && Common::GetCurrentStageID() != SMT_bsl
         && Configuration::Shadow::m_moveset != Configuration::ShadowMovesetType::Gens)
     {
-        NextGenPhysics::setLockOnFilter(LockOnType::Enemy);
+        NextGenPhysics::setLockOnFilter(LockOnType::LOT_Enemy);
         NextGenShadow::m_holdPosition = context->m_spMatrixNode->m_Transform.m_Position;
         NextGenShadow::m_chaosAttackBuffered = false;
 
@@ -1925,7 +1925,7 @@ HOOK(int, __fastcall, NextGenShadow_CSonicStateTrickAttackBegin, 0x1202270, hh::
             NextGenPhysics::setHomingCollisionDistance(cShadow_chaosSpearSuperLockDist);
         }
 
-        NextGenPhysics::setLockOnFilter(LockOnType::Enemy | LockOnType::ChaosSpear);
+        NextGenPhysics::setLockOnFilter(LockOnType::LOT_Enemy | LockOnType::LOT_ChaosSpear);
         break;
     }
     case NextGenShadow::OverrideType::SH_ChaosBoost:
@@ -1992,7 +1992,7 @@ HOOK(int, __fastcall, NextGenShadow_CSonicStateTrickAttackBegin, 0x1202270, hh::
         }
         }
 
-        NextGenPhysics::setLockOnFilter(LockOnType::Enemy);
+        NextGenPhysics::setLockOnFilter(LockOnType::LOT_Enemy);
         NextGenPhysics::setHomingCollisionDistance(cShadow_weaponLockDist);
         break;
     }
@@ -3693,7 +3693,7 @@ HOOK(void*, __fastcall, NextGenShadow_CPlayerSpeedStateHangOnBegin, 0xE47390, hh
 {
     if (CObjWeapon::m_type != WT_COUNT)
     {
-        NextGenPhysics::setLockOnFilter(LockOnType::Enemy);
+        NextGenPhysics::setLockOnFilter(LockOnType::LOT_Enemy);
         NextGenPhysics::setHomingCollisionDistance(cShadow_weaponLockDist);
     }
 
@@ -3798,7 +3798,7 @@ public:
         AddEventCollision("Lock", eventTriggerDamage, collisionID, true, context->m_spField30);
     
         NextGenPhysics::m_targetData.clear();
-        NextGenPhysics::setLockOnFilter(LockOnType::Enemy | LockOnType::ChaosSpear);
+        NextGenPhysics::setLockOnFilter(LockOnType::LOT_Enemy | LockOnType::LOT_ChaosSpear);
     }
 
     void KillCallback() override

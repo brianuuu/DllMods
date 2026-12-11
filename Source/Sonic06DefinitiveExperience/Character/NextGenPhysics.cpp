@@ -280,7 +280,7 @@ bool NextGenPhysics::addTargetData(uint32_t actorID, float dist, uint32_t priori
         auto* context = Sonic::Player::CPlayerSpeedContext::GetInstance();
 
         bool matched = false;
-        if (m_lockOnFilter & LockOnType::Enemy)
+        if (m_lockOnFilter & LockOnType::LOT_Enemy)
         {
             // check enemy manually for legacy support
             uint32_t enemyType = 0u;
@@ -565,7 +565,7 @@ HOOK(bool, __fastcall, NextGenPhysics_CEnemyBaseProcessMessage, 0xBE0790, hh::fn
     if (flag && message.Is<Sonic::Message::MsgGetLockOnType>())
     {
         auto& msg = static_cast<Sonic::Message::MsgGetLockOnType&>(message);
-        *msg.m_pType = LockOnType::Enemy;
+        *msg.m_pType = LockOnType::LOT_Enemy;
         return true;
     }
 

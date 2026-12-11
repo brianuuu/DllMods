@@ -279,7 +279,7 @@ bool BallSwitch::ProcessMessage
 	if (message.Is<Sonic::Message::MsgGetLockOnType>())
 	{
 		auto& msg = static_cast<Sonic::Message::MsgGetLockOnType&>(message);
-		*msg.m_pType = LockOnType::ChaosSpear;
+		*msg.m_pType = LockOnType::LOT_ChaosSpear;
 		return true;
 	}
 

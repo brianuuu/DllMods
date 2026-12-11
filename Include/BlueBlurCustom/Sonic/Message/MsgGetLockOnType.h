@@ -4,8 +4,8 @@
 
 enum LockOnType
 {
-    Enemy = 0x1,
-    ChaosSpear = 0x2,
+    LOT_Enemy = 0x1,
+    LOT_ChaosSpear = 0x2,
 };
 
 namespace Sonic::Message
