@@ -801,7 +801,7 @@ void NextGenPhysics::applyPatches()
         if (Configuration::m_model == Configuration::ModelType::Shadow && Configuration::Shadow::m_moveset == Configuration::ShadowMovesetType::Gens)
         {
             // change boost to R2 only
-            WRITE_STRING(0x16A6AA4, "ui_shadow_gen_btn_guide");
+            WRITE_STRING(0x16A6AA4, "ui_sd_btn_guide");
         }
         else
         {
