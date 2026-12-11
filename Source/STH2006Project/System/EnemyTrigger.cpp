@@ -115,7 +115,7 @@ HOOK(bool, __fastcall, EnemyTrigger_CEnemyBase_ProcessMessage, 0xBE0790, hh::fnd
     if (flag && message.Is<Sonic::Message::MsgGetEnemyType>())
     {
         auto& msg = static_cast<Sonic::Message::MsgGetEnemyType&>(message);
-        *msg.m_pType = 1;
+        *msg.m_pType = EnemyType::ET_Normal;
         return true;
     }
 

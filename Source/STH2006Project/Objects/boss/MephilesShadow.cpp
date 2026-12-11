@@ -314,7 +314,7 @@ bool MephilesShadow::ProcessMessage
 		if (message.Is<Sonic::Message::MsgGetEnemyType>())
 		{
 			auto& msg = static_cast<Sonic::Message::MsgGetEnemyType&>(message);
-			*msg.m_pType = 2;
+			*msg.m_pType = EnemyType::ET_Normal;
 			return true;
 		}
 

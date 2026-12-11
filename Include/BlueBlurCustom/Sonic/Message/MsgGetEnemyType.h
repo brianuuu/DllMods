@@ -2,6 +2,14 @@
 
 #include <Hedgehog/Universe/Engine/hhMessage.h>
 
+enum EnemyType
+{
+    ET_None,
+    ET_Normal,
+    ET_Boss,
+    ET_ChaseBoss,
+};
+
 namespace Sonic::Message
 {
     class MsgGetEnemyType : public Hedgehog::Universe::MessageTypeSet
