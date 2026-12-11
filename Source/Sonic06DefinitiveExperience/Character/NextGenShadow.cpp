@@ -426,7 +426,7 @@ HOOK(bool, __fastcall, NextGenShadow_CSonicSpRenderableSsnUpdate, 0xE71510, uint
 //---------------------------------------------------
 bool hasChaosSnapHiddenModel = false;
 bool hasChaosSnapTeleported = false;
-void PlayChaosSnap()
+void PlayChaosSnap(uint32_t enemyType = 0)
 {
     auto* context = Sonic::Player::CPlayerSpeedContext::GetInstance();
     NextGenShadow::m_chaosSnapActivated = true;
@@ -452,7 +452,10 @@ void PlayChaosSnap()
     Common::SetPlayerVelocity(Eigen::Vector3f::Zero());
 
     // Freeze camera
-    CustomCamera::m_freezeCameraEnabled = true;
+    if (enemyType != EnemyType::ET_ChaseBoss)
+    {
+        CustomCamera::m_freezeCameraEnabled = true;
+    }
 
     // kill homing attack effects
     NextGenPhysics::killHomingAttackParticle();
@@ -472,10 +475,15 @@ HOOK(int, __fastcall, NextGenShadow_CSonicStateHomingAttackBegin, 0x1232040, hh:
     // Chaos Snap
     chaosSnapHoldDuration = 0.0f;
     hasChaosSnapTeleported = false;
-    if (NextGenShadow::CheckChaosSnapTarget())
+
+    uint32_t const enemyType = NextGenShadow::CheckChaosSnapTarget();
+    if (enemyType)
     {
         // Skip initial velocity
-        WRITE_JUMP(0x1232102, (void*)0x123211C);
+        if (enemyType != EnemyType::ET_ChaseBoss)
+        {
+            WRITE_JUMP(0x1232102, (void*)0x123211C);
+        }
 
         // Disable homing trail/sfx
         WRITE_JUMP(0x1232508, (void*)0x1232511);
@@ -484,7 +492,7 @@ HOOK(int, __fastcall, NextGenShadow_CSonicStateHomingAttackBegin, 0x1232040, hh:
         // Change animation to ChaosAttackWait
         WRITE_MEMORY(0x1232056, char*, AnimationSetPatcher::ChaosAttackWait);
 
-        PlayChaosSnap();
+        PlayChaosSnap(enemyType);
     }
 
     if (NextGenShadow::m_chaosBoostLevel > 0)
@@ -543,7 +551,14 @@ HOOK(void, __fastcall, NextGenShadow_CSonicStateHomingAttackAdvance, 0x1231C60, 
             hh::math::CVector targetPosition = hh::math::CVector::Zero();
             context->m_pPlayer->SendMessageImm(context->m_HomingAttackTargetActorID, boost::make_shared<Sonic::Message::MsgGetPosition>(&targetPosition));
 
-            if (targetPosition.isZero())
+            uint32_t enemyType = 0u;
+            context->m_pPlayer->SendMessageImm(context->m_HomingAttackTargetActorID, boost::make_shared<Sonic::Message::MsgGetEnemyType>(&enemyType));
+
+            if (enemyType == EnemyType::ET_ChaseBoss)
+            {
+                // don't teleport, just homing attack while hiding model
+            }
+            else if (targetPosition.isZero())
             {
                 // lost target
                 NextGenPhysics::m_useHomingDownSpeed = false;
@@ -1155,7 +1170,7 @@ bool NextGenShadow::CheckDoomSpear()
     return false;
 }
 
-bool NextGenShadow::CheckChaosSnapTarget()
+uint32_t NextGenShadow::CheckChaosSnapTarget()
 {
     if (!CanChaosSnap())
     {
@@ -1177,7 +1192,7 @@ bool NextGenShadow::CheckChaosSnapTarget()
     context->m_pPlayer->SendMessageImm(context->m_HomingAttackTargetActorID, boost::make_shared<Sonic::Message::MsgGetEnemyType>(&enemyType));
     if (enemyType > 0)
     {
-        return true;
+        return enemyType;
     }
     
     return false;

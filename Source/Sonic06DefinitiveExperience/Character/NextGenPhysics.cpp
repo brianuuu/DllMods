@@ -553,12 +553,12 @@ void __declspec(naked) noAirDashOutOfControl()
 //---------------------------------------------------
 // Handle MsgGetEnemyType (for Shadow's Chaos Snap)
 //---------------------------------------------------
-HOOK(bool, __fastcall, NextGenPhysics_CEnemyBaseProcessMessage, 0xBE0790, hh::fnd::CMessageActor* This, void* Edx, hh::fnd::Message& message, bool flag)
+bool ProcessEnemyMessage(hh::fnd::CMessageActor* This, hh::fnd::Message& message, bool flag, EnemyType enemyType)
 {
     if (flag && message.Is<Sonic::Message::MsgGetEnemyType>())
     {
         auto& msg = static_cast<Sonic::Message::MsgGetEnemyType&>(message);
-        *msg.m_pType = 1;
+        *msg.m_pType = enemyType;
         return true;
     }
 
@@ -569,7 +569,67 @@ HOOK(bool, __fastcall, NextGenPhysics_CEnemyBaseProcessMessage, 0xBE0790, hh::fn
         return true;
     }
 
+    return false;
+}
+
+HOOK(bool, __fastcall, NextGenPhysics_CEnemyBaseProcessMessage, 0xBE0790, hh::fnd::CMessageActor* This, void* Edx, hh::fnd::Message& message, bool flag)
+{
+    if (ProcessEnemyMessage(This, message, flag, EnemyType::ET_Normal))
+    {
+        return true;
+    }
+
     return originalNextGenPhysics_CEnemyBaseProcessMessage(This, Edx, message, flag);
+}
+
+HOOK(bool, __fastcall, NextGenPhysics_CRivalMetalSonicProcessMessage, 0xCD2760, hh::fnd::CMessageActor* This, void* Edx, hh::fnd::Message& message, bool flag)
+{
+    if (ProcessEnemyMessage(This, message, flag, EnemyType::ET_Boss))
+    {
+        return true;
+    }
+
+    return originalNextGenPhysics_CRivalMetalSonicProcessMessage(This, Edx, message, flag);
+}
+
+HOOK(bool, __fastcall, NextGenPhysics_CRivalShadowProcessMessage, 0xCB4CB0, hh::fnd::CMessageActor* This, void* Edx, hh::fnd::Message& message, bool flag)
+{
+    if (ProcessEnemyMessage(This, message, flag, EnemyType::ET_Boss))
+    {
+        return true;
+    }
+
+    return originalNextGenPhysics_CRivalShadowProcessMessage(This, Edx, message, flag);
+}
+
+HOOK(bool, __fastcall, NextGenPhysics_CRivalSilverProcessMessage, 0xC8B8F0, hh::fnd::CMessageActor* This, void* Edx, hh::fnd::Message& message, bool flag)
+{
+    if (ProcessEnemyMessage(This, message, flag, EnemyType::ET_ChaseBoss))
+    {
+        return true;
+    }
+
+    return originalNextGenPhysics_CRivalSilverProcessMessage(This, Edx, message, flag);
+}
+
+HOOK(bool, __fastcall, NextGenPhysics_CBossPerfectChaosProcessMessage, 0xC122D0, hh::fnd::CMessageActor* This, void* Edx, hh::fnd::Message& message, bool flag)
+{
+    if (ProcessEnemyMessage(This, message, flag, EnemyType::ET_Boss))
+    {
+        return true;
+    }
+
+    return originalNextGenPhysics_CBossPerfectChaosProcessMessage(This, Edx, message, flag);
+}
+
+HOOK(bool, __fastcall, NextGenPhysics_CBossEggDragoonTargetProcessMessage, 0xC38C30, hh::fnd::CMessageActor* This, void* Edx, hh::fnd::Message& message, bool flag)
+{
+    if (ProcessEnemyMessage(This, message, flag, EnemyType::ET_ChaseBoss))
+    {
+        return true;
+    }
+
+    return originalNextGenPhysics_CBossEggDragoonTargetProcessMessage(This, Edx, message, flag);
 }
 
 //---------------------------------------------------
@@ -746,6 +806,11 @@ void NextGenPhysics::applyPatches()
 
     // Handle MsgGetEnemyType
     INSTALL_HOOK(NextGenPhysics_CEnemyBaseProcessMessage);
+    INSTALL_HOOK(NextGenPhysics_CRivalMetalSonicProcessMessage);
+    INSTALL_HOOK(NextGenPhysics_CRivalShadowProcessMessage);
+    INSTALL_HOOK(NextGenPhysics_CRivalSilverProcessMessage);
+    INSTALL_HOOK(NextGenPhysics_CBossPerfectChaosProcessMessage);
+    INSTALL_HOOK(NextGenPhysics_CBossEggDragoonTargetProcessMessage);
 
     // Gunner ignore slip damage
     WRITE_MEMORY(0xBAA40F, uint8_t, 0xEB);

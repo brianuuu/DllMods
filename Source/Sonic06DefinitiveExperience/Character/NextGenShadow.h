@@ -61,7 +61,7 @@ public:
 	static bool CheckChaosBoost();
 	static bool CheckChaosControl();
 	static bool CheckDoomSpear();
-	static bool CheckChaosSnapTarget();
+	static uint32_t CheckChaosSnapTarget();
 	static bool CanChaosSnap();
 	static void AddChaosMaturity(float amount);
 	static bool AirActionCheck();
