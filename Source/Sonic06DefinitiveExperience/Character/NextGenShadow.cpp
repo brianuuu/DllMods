@@ -4116,7 +4116,7 @@ HOOK(void, __fastcall, NextGenShadow_CStateNormalDamageAdvance, 0x123EFB0, hh::f
         }
     }
 
-    originalNextGenShadow_CStateBrakeTurnAdvance(This);
+    originalNextGenShadow_CStateNormalDamageAdvance(This);
 }
 
 HOOK(void, __fastcall, NextGenShadow_CStateGrindSurpriseBegin, 0xDF1E70, hh::fnd::CStateMachineBase::CStateBase* This)
