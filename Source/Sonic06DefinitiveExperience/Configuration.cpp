@@ -25,6 +25,8 @@ bool Configuration::Shadow::m_antiGravity = false;
 bool Configuration::Shadow::m_floatBoost = false;
 bool Configuration::Shadow::m_gliderInvert = false;
 
+bool Configuration::Debug::m_shadowInfiniteAmmo = false;
+
 std::string iniPath;
 bool Configuration::load(const std::string& rootPath)
 {
@@ -104,6 +106,9 @@ bool Configuration::load(const std::string& rootPath)
     {
         Shadow::m_gliderInvert = false;
     }
+
+    // --------------Debug--------------
+    Debug::m_shadowInfiniteAmmo = reader.GetBoolean("Debug", "bShadowInfiniteAmmo", Debug::m_shadowInfiniteAmmo);
 
     string str;
 

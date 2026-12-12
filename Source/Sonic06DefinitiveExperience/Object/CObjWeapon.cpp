@@ -10,7 +10,6 @@ WeaponFireType CObjWeapon::m_fireType = WFT_COUNT;
 
 bool CObjWeapon::m_infiniteAmmo = false;
 
-bool const cWeapon_infiniteAmmoDebug = false;
 float const cWeapon_projectileLifeTime = 3.0f;
 float const cWeapon_boneSlerpRate = 0.2f;
 float const cWeapon_noPhysicsSpeedAdd = 40.0f;
@@ -668,7 +667,7 @@ void CObjWeapon::UpdateBoneRotation(RotateBoneData& data)
 
 void CObjWeapon::Shoot()
 {
-	if (!m_infiniteAmmo && !cWeapon_infiniteAmmoDebug)
+	if (!m_infiniteAmmo && !Configuration::Debug::m_shadowInfiniteAmmo)
 	{
 		m_pData->m_ammo--;
 		S06HUD_API::SetGadgetCount(m_pData->m_ammo, m_pData->m_maxAmmo);

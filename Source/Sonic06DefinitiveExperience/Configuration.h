@@ -73,6 +73,12 @@ public:
         static bool m_gliderInvert;
     };
 
+    // Debug
+    struct Debug
+    {
+        static bool m_shadowInfiniteAmmo;
+    };
+
     static std::string GetVersion() { return "SHC2025"; }
     static bool load(const std::string& rootPath);
     static bool loadPostInit();
