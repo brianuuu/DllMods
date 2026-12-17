@@ -143,7 +143,9 @@ bool WvoRevolvingNet::ProcessMessage
 		if (m_cooldown <= 0.0f)
 		{
 			auto& msg = static_cast<Sonic::Message::MsgDamage&>(message);
-			if (msg.m_DamageType == Common::MakeDamageID(SonicCollision::TypeSonicSquatKick) || msg.m_DamageType == Common::MakeDamageID(SonicCollision::TypeSonicSliding))
+			auto const* context = Sonic::Player::CPlayerSpeedContext::GetInstance();
+			hh::base::CSharedString const& stateName = context->m_pPlayer->m_StateMachine.GetCurrentState()->GetStateName();
+			if (stateName == "SquatKick" || stateName == "Sliding")
 			{
 				hh::math::CVector const forward = m_spMatrixNodeTransform->m_Transform.m_Rotation * hh::math::CVector::UnitZ();
 				hh::math::CVector const other = (msg.m_DamagePosition - m_spMatrixNodeTransform->m_Transform.m_Position).normalized();
