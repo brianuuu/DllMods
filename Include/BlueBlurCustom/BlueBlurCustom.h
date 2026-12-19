@@ -3,6 +3,7 @@
 #include <Sonic/Message/MsgApplyImpulse.h>
 #include <Sonic/Message/MsgChangeGameSpeed.h>
 #include <Sonic/Message/MsgChangeMotionInExternalControl.h>
+#include <Sonic/Message/MsgChangeTerrainGroupSubsetLoadState.h>
 #include <Sonic/Message/MsgCheckPermissionAttack.h>
 #include <Sonic/Message/MsgDamage.h>
 #include <Sonic/Message/MsgDamageSuccess.h>
