@@ -12,6 +12,7 @@
 #include "cmn/Itembox.h"
 #include "cmn/JumpChain.h"
 #include "cmn/Laser.h"
+#include "cmn/TerrainGroupSubsetTrigger.h"
 #include "cmn/UpDownReel.h"
 
 #include "enemy/EnemyBeetle.h"
@@ -132,6 +133,7 @@ void NextGenObjects::applyPatches()
     Itembox::applyPatches();
     JumpChain::registerObject();
     Laser::registerObject();
+    TerrainGroupSubsetTrigger::registerObject();
     UpDownReel::registerObject();
 
     // vehicles
