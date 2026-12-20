@@ -18,6 +18,7 @@
 #include <Sonic/Message/MsgGetJumpChainTransform.h>
 #include <Sonic/Message/MsgGetLockOnType.h>
 #include <Sonic/Message/MsgGetPlayerType.h>
+#include <Sonic/Message/MsgGetTerrainGroupSubsetLoadState.h>
 #include <Sonic/Message/MsgHitEventCollision.h>
 #include <Sonic/Message/MsgIsExternalControl.h>
 #include <Sonic/Message/MsgIsReceiveDamage.h>
