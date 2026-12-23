@@ -15,6 +15,13 @@ HOOK(void, __fastcall, StageManager_CGameplayFlowStage_CStateTitle, 0xCF8F40, vo
     originalStageManager_CGameplayFlowStage_CStateTitle(This);
 }
 
+// MsgRestartStage for Sonic
+HOOK(int, __fastcall, StageManager_MsgRestartStage, 0xE76810, uint32_t* This, void* Edx, void* message)
+{
+    StageManager::m_waterRunning = false;
+    return originalStageManager_MsgRestartStage(This, Edx, message);
+}
+
 //---------------------------------------------------
 // Kingdom Valley sfx
 //---------------------------------------------------
@@ -526,6 +533,9 @@ void StageManager::applyPatches()
 
     // Clear UI at title screen
     INSTALL_HOOK(StageManager_CGameplayFlowStage_CStateTitle);
+
+    // Clean up
+    INSTALL_HOOK(StageManager_MsgRestartStage);
     
     //---------------------------------------------------
     // Kingdom Valley sfx
