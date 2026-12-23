@@ -138,42 +138,39 @@ void __fastcall StageManager::getIsWallJumpImpl(float* outOfControl)
 //---------------------------------------------------
 bool StageManager::m_waterRunning = false; 
 static SharedPtrTypeless waterSoundHandle;
-HOOK(char, __stdcall, StageManager_CSonicStateGrounded, 0xDFF660, int* a1, bool a2)
+HOOK(void, __fastcall, StageManager_CStateWalkAdvance, 0x111BF50, hh::fnd::CStateMachineBase::CStateBase* This)
 {
-    if (Common::CheckCurrentStage("ghz200"))
+    alignas(16) MsgGetAnimationInfo message {};
+    Common::SonicContextGetAnimationInfo(message);
+
+    CSonicStateFlags* flags = Common::GetSonicStateFlags();
+    if (flags->KeepRunning && flags->OnWater)
     {
-        alignas(16) MsgGetAnimationInfo message {};
-        Common::SonicContextGetAnimationInfo(message);
-
-        CSonicStateFlags* flags = Common::GetSonicStateFlags();
-        if (flags->KeepRunning && flags->OnWater)
+        // Initial start, play sfx
+        if (!StageManager::m_waterRunning)
         {
-            // Initial start, play sfx
-            if (!StageManager::m_waterRunning)
-            {
-                Common::SonicContextPlaySound(waterSoundHandle, 2002059, 1);
-            }
-
-            // Change animation
-            StageManager::m_waterRunning = true;
-            if (!message.IsAnimation("Sliding"))
-            {
-                Common::SonicContextChangeAnimation("Sliding");
-            }
+            Common::SonicContextPlaySound(waterSoundHandle, 2002059, 1);
         }
-        else
+
+        // Change animation
+        StageManager::m_waterRunning = true;
+        if (!message.IsAnimation("Sliding"))
         {
-            // Auto-run finished
-            StageManager::m_waterRunning = false;
-            waterSoundHandle.reset();
-            if (message.IsAnimation("Sliding"))
-            {
-                Common::SonicContextChangeAnimation("Walk");
-            }
+            Common::SonicContextChangeAnimation("Sliding");
+        }
+    }
+    else if (StageManager::m_waterRunning)
+    {
+        // Auto-run finished
+        StageManager::m_waterRunning = false;
+        waterSoundHandle.reset();
+        if (message.IsAnimation("Sliding"))
+        {
+            Common::SonicContextChangeAnimation("Walk");
         }
     }
 
-    return originalStageManager_CSonicStateGrounded(a1, a2);
+    originalStageManager_CStateWalkAdvance(This);
 }
 
 void __declspec(naked) playWaterPfx()
@@ -557,8 +554,8 @@ void StageManager::applyPatches()
     //---------------------------------------------------
     // Water Running
     //---------------------------------------------------
-    // Do slide animation on water running in Wave Ocean
-    INSTALL_HOOK(StageManager_CSonicStateGrounded);
+    // Do slide animation on water auto running
+    INSTALL_HOOK(StageManager_CStateWalkAdvance);
     INSTALL_HOOK(StageManager_SonicChangeAnimation);
     WRITE_JUMP(0x11DD1AC, playWaterPfx);
 
