@@ -50,7 +50,7 @@ bool JumpChain::SetAddColliders
 	// event collision
 	m_spNodeEventCollision = boost::make_shared<Sonic::CMatrixNodeTransform>();
 	m_spNodeEventCollision->SetParent(m_spMatrixNodeTransform.get());
-	hk2010_2_0::hkpSphereShape* shapeEventTrigger = new hk2010_2_0::hkpSphereShape(0.5f);
+	hk2010_2_0::hkpSphereShape* shapeEventTrigger = new hk2010_2_0::hkpSphereShape(1.0f);
 	AddEventCollision("Collision", shapeEventTrigger, *(int*)0x1E0AFD8, true, m_spNodeEventCollision);
 
 	// control node
