@@ -55,7 +55,7 @@ void Guillotine::SetUpdateParallel
 	{
 		hh::math::CVector const rightAxis = m_spMatrixNodeTransform->m_Transform.m_Rotation * hh::math::CVector::UnitX();
 		hh::math::CQuaternion const newRotation = Eigen::AngleAxisf(c_spinRate * in_rUpdateInfo.DeltaTime, rightAxis) * m_spMatrixNodeTransform->m_Transform.m_Rotation;
-		m_spMatrixNodeTransform->m_Transform.SetRotation(newRotation);
+		m_spMatrixNodeTransform->m_Transform.SetRotation(newRotation.normalized());
 		m_spMatrixNodeTransform->NotifyChanged();
 	}
 }
