@@ -67,7 +67,7 @@ void JumpChain::SetUpdateParallel
 {
 	float constexpr c_maxClingTime = 1.0f;
 	float constexpr c_noInputTime = 0.1f;
-	float constexpr c_spinTime = 0.4f;
+	float constexpr c_spinTime = 0.8f;
 
 	m_timer += in_rUpdateInfo.DeltaTime;
 	if (m_state == (int)State::Cling)
