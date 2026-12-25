@@ -29,4 +29,13 @@ void IronPole3D::applyPatches()
 	// hooks
 	INSTALL_HOOK(IronPole3D_InitializeEditParam);
 	INSTALL_HOOK(IronPole3D_AddRenderable);
+
+	// immediately quit external control
+	WRITE_NOP(0xFFDF96, 6);
+
+	// change PoleSpinJumpStart to JumpSpring
+	WRITE_MEMORY(0xFFDB81, uint32_t, 0x1A4CA10);
+
+	// change finish external control state to EChangeState::FALL
+	WRITE_MEMORY(0xFFE09E, uint32_t, 0);
 }
