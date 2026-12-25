@@ -27,6 +27,7 @@
 #include "enemy/EnemyMotora.h"
 #include "enemy/EnemyTaker.h"
 
+#include "gens/IronPole.h"
 #include "gens/Navigation.h"
 
 #include "twn/SoleannaCar.h"
@@ -156,6 +157,7 @@ void NextGenObjects::applyPatches()
     EnemyTaker::applyPatches();
 
     // gens
+    IronPole3D::applyPatches();
     Navigation::applyPatches();
 
     // twn
