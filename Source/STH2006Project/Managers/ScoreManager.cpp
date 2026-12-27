@@ -219,21 +219,8 @@ HOOK(void, __stdcall, ScoreManager_GetPhysics, 0xEA49B0, uint32_t This, int a2, 
 	// TODO: update filter
 	static std::vector<std::string> const filterList =
 	{
-		"sfx",
-		"cmn_cage",
-		"cmn_switch",
-		"cmn_itembox",
-		"cmn_bombbox_big",
-		"lock_dummy",
-		"goalpost",
-
-		"en_e", // this will prevent fake enemy _col to be counted
-		"enm_eggchaser",
-
-		"wvo_obj_tn1_bridge",
-		"wvo_obj_cliffB",
-		"wvo_obj_net",
-		"wvo_door",
+		"wvo_obj_bridge",
+		"wvo_obj_cliff",
 
 		"wap_alert",
 
