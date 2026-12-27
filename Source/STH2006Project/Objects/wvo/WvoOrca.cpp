@@ -158,6 +158,12 @@ void WvoOrca::AddCallback
 		m_followData.m_rotation = Eigen::Quaternionf::Identity();
 		m_followData.m_position = m_followData.m_pPathData->m_knots[0].m_point;
 	}
+
+	if (!m_Data.m_CanGrab)
+	{
+		// invisible unless can be grabbed
+		SendMessageSelfImm(Sonic::Message::MsgSetVisible(false));
+	}
 }
 
 void WvoOrca::SetUpdateParallel
@@ -209,6 +215,7 @@ bool WvoOrca::ProcessMessage
 			if (msg.m_Event == 6)
 			{
 				m_started = true;
+				SendMessageSelfImm(Sonic::Message::MsgSetVisible(true));
 			}
 			return true;
 		}
