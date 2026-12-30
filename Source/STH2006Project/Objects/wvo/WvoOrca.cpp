@@ -45,6 +45,8 @@ void WvoOrca::InitializeEditParam
 	in_rEditParam.CreateParamInt(&m_Data.m_AnimType, "AnimType");
 	in_rEditParam.CreateParamFloat(&m_Data.m_Speed, "Speed");
 	in_rEditParam.CreateParamBool(&m_Data.m_CanGrab, "CanGrab");
+	in_rEditParam.CreateParamFloat(&m_Data.m_FailProp, "FailProp");
+	in_rEditParam.CreateParamFloat(&m_Data.m_DamageProp, "DamageProp");
 }
 
 bool WvoOrca::SetAddRenderables
@@ -65,6 +67,7 @@ bool WvoOrca::SetAddRenderables
 	std::vector<hh::anim::SMotionInfo> entries = std::vector<hh::anim::SMotionInfo>(0, { "","" });
 	entries.push_back(hh::anim::SMotionInfo("Swim", "wvo_obj_orca_swim", 1.0f, hh::anim::eMotionRepeatType_Loop));
 	entries.push_back(hh::anim::SMotionInfo("Rodeo", "wvo_obj_orca_rodeo", 1.0f, hh::anim::eMotionRepeatType_Loop));
+	entries.push_back(hh::anim::SMotionInfo("Damage", "wvo_obj_orca_damage", 1.0f, hh::anim::eMotionRepeatType_PlayOnce));
 	m_spAnimPose->AddMotionInfo(&entries.front(), entries.size());
 	m_spAnimPose->CreateAnimationCache();
 	m_spModel->BindPose(m_spAnimPose);
@@ -73,8 +76,11 @@ bool WvoOrca::SetAddRenderables
 	SetContext(this);
 	AddAnimationState("Swim");
 	AddAnimationState("Rodeo");
+	AddAnimationState("Damage");
 	SetAnimationBlend("Swim", "Rodeo", 0.5f);
 	SetAnimationBlend("Rodeo", "Swim", 0.5f);
+	SetAnimationBlend("Swim", "Damage", 0.2f);
+	SetAnimationBlend("Rodeo", "Damage", 0.2f);
 	if (m_Data.m_AnimType == (int)AnimType::Swim)
 	{
 		ChangeState("Swim");
@@ -166,6 +172,15 @@ void WvoOrca::AddCallback
 	}
 }
 
+void WvoOrca::GetObjectTriggerType
+(
+	hh::vector<uint32_t>& in_rTriggerTypeList
+)
+{
+	in_rTriggerTypeList.push_back(0);
+	in_rTriggerTypeList.push_back(1);
+}
+
 void WvoOrca::SetUpdateParallel
 (
 	const Hedgehog::Universe::SUpdateInfo& in_rUpdateInfo
@@ -176,7 +191,34 @@ void WvoOrca::SetUpdateParallel
 	Update(in_rUpdateInfo);
 	m_spAnimPose->Update(in_rUpdateInfo.DeltaTime);
 
-	if (m_Data.m_Speed > 0.0f)
+	if (m_succeed)
+	{
+		if (m_Data.m_DamageProp > 0.0f && !m_damaged && m_followData.m_prop >= m_Data.m_DamageProp)
+		{
+			m_damaged = true;
+			Common::fEventTrigger(this, 1);
+
+			ChangeState("Damage");
+		}
+	}
+	else
+	{
+		if (m_Data.m_FailProp > 0.0f && !m_failed && m_followData.m_prop >= m_Data.m_FailProp)
+		{
+			m_failed = true;
+			Common::fEventTrigger(this, 0);
+		}
+	}
+
+	if (m_damaged)
+	{
+		if (Common::IsAnimationFinished(this))
+		{
+			Kill();
+			return;
+		}
+	}
+	else if (m_Data.m_Speed > 0.0f)
 	{
 		if (m_followData.m_pPathData == nullptr)
 		{
@@ -212,7 +254,18 @@ bool WvoOrca::ProcessMessage
 		if (message.Is<Sonic::Message::MsgNotifyObjectEvent>())
 		{
 			auto& msg = static_cast<Sonic::Message::MsgNotifyObjectEvent&>(message);
-			if (msg.m_Event == 6)
+			if (msg.m_Event == 0 && !m_failed)
+			{
+				// skip to fail position, expecting a camera change too
+				m_succeed = true;
+				PathManager::followSetProp(m_followData, m_Data.m_FailProp);
+			}
+			else if (msg.m_Event == 1)
+			{
+				// player has skipped the orca event, just kill
+				Kill();
+			}
+			else if (msg.m_Event == 6)
 			{
 				m_started = true;
 				SendMessageSelfImm(Sonic::Message::MsgSetVisible(true));
@@ -233,7 +286,7 @@ bool WvoOrca::ProcessMessage
 					)
 				);
 			}
-			else if (msg.m_Symbol == "Player")
+			else if (msg.m_Symbol == "Player" && !m_started)
 			{
 				m_started = true;
 				m_playerID = msg.m_SenderActorID;

@@ -29,11 +29,16 @@ private:
 		Sonic::CParamTypeList* m_PathName = nullptr;
 		int m_AnimType = 0;
 		float m_Speed = 10.0f;
+		float m_FailProp = 0.0f;
+		float m_DamageProp = 0.0f;
 		bool m_CanGrab = false;
 	} m_Data;
 
 private:
 	bool m_started = false;
+	bool m_failed = false;
+	bool m_succeed = false;
+	bool m_damaged = false;
 	PathFollowData m_followData;
 
 	boost::shared_ptr<hh::mr::CSingleElement> m_spModel;
@@ -48,6 +53,7 @@ public:
 	bool SetAddRenderables(Sonic::CGameDocument* in_pGameDocument, const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
 	bool SetAddColliders(const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
 	void AddCallback(const Hedgehog::Base::THolder<Sonic::CWorld>& in_rWorldHolder, Sonic::CGameDocument* in_pGameDocument, const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
+	void GetObjectTriggerType(hh::vector<uint32_t>& in_rTriggerTypeList) override;
 	void SetUpdateParallel(const Hedgehog::Universe::SUpdateInfo& in_rUpdateInfo) override;
 	bool ProcessMessage(Hedgehog::Universe::Message& message, bool flag) override;
 
