@@ -32,31 +32,21 @@ typedef std::vector<PathData> PathDataCollection;
 
 struct PathFollowData
 {
-	bool m_yawOnly;
-	bool m_enabled;
+	bool m_yawOnly = false;
+	bool m_enabled = true;
 
-	bool m_loop;
-	bool m_finished;
+	bool m_loop = true;
+	bool m_finished = false;
 
-	size_t m_segmentID;
-	float m_segmentTime;
+	size_t m_segmentID = 0u;
+	float m_segmentTime = 0.0f;
+	float m_prop = 0.0f;
 
-	float m_speed;
+	float m_speed = 0.0f;
 	Eigen::Vector3f m_position;
 	Eigen::Quaternionf m_rotation;
 
-	PathData const* m_pPathData;
-
-	PathFollowData()
-		: m_yawOnly(false)
-		, m_enabled(true)
-		, m_loop(true)
-		, m_finished(false)
-		, m_segmentID(0)
-		, m_segmentTime(0.0f)
-		, m_speed(0.0f)
-		, m_pPathData(nullptr)
-	{}
+	PathData const* m_pPathData = nullptr;
 };
 
 class PathManager

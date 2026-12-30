@@ -412,6 +412,15 @@ void PathManager::calculateFinal(PathFollowData& followData)
     // Calculate the new position and rotation
     Eigen::Vector3f dir = interpolateTangent(followData.m_pPathData->m_knots, followData.m_segmentID, followData.m_segmentTime);
     Eigen::Quaternionf rotation(0, 0, 0, 1);
+
+    // prop
+    std::vector<float> const& segmentLengths = followData.m_pPathData->m_segmentLengths;
+    float distanceTravelled = followData.m_segmentTime * segmentLengths[followData.m_segmentID];
+    for (int i = followData.m_segmentID - 1; i >= 0; --i)
+    {
+        distanceTravelled += segmentLengths[i];
+    }
+    followData.m_prop = distanceTravelled / followData.m_pPathData->m_totalLength;
     
     // yaw
     Eigen::Vector3f hDir = dir;
