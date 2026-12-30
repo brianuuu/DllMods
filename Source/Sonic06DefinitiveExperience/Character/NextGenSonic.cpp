@@ -2079,7 +2079,7 @@ HOOK(void, __fastcall, NextGenSonicGems_CSonicStateHomingAttackAdvance, 0x1231C6
 
                 // Set OutOfControl
                 FUNCTION_PTR(int, __stdcall, SetOutOfControl, 0xE5AC00, Sonic::Player::CPlayerSpeedContext * context, float duration);
-                *(int*)((uint32_t)context + 0x80) = SetOutOfControl(context, -1.0f);
+                *(int*)((uint32_t)This + 0x80) = SetOutOfControl(context, -1.0f);
             }
             else
             {
@@ -2110,7 +2110,6 @@ HOOK(void, __fastcall, NextGenSonicGems_CSonicStateHomingAttackEnd, 0x1231F80, h
     auto* context = (Sonic::Player::CPlayerSpeedContext*)This->GetContextBase();
 
     NextGenSonic::m_whiteGemEnabled = false;
-    context->StateFlag(eStateFlag_OutOfControl) = false;
 
     // Decrement NoDamage
     if (whiteGemHomingAttack && context->StateFlag(eStateFlag_NoDamage) > 0)
