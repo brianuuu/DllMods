@@ -183,6 +183,19 @@ bool CustomEvent::ProcessMessage
 				SetDisableBoost(false);
 				break;
 			}
+			case 14:
+			{
+				// freeze player
+				SendMessage(context->m_pPlayer->m_ActorID, boost::make_shared<Sonic::Message::MsgStopActivity>());
+				Common::SetPlayerVelocity(hh::math::CVector::Zero());
+				break;
+			}
+			case 15:
+			{
+				// resume player
+				SendMessage(context->m_pPlayer->m_ActorID, boost::make_shared<Sonic::Message::MsgReopenActivity>());
+				break;
+			}
 			}
 		}
 	}
