@@ -2177,7 +2177,7 @@ HOOK(int*, __fastcall, NextGenSonicGems_CSonicStateSquatKickBegin, 0x12526D0, hh
         NextGenSonic::m_gemHoldPosition = context->m_spMatrixNode->m_Transform.m_Position;
 
         // Stop Sonic
-        Common::GetSonicStateFlags()->OutOfControl = true;
+        context->StateFlag(eStateFlag_OutOfControl)++;
         Common::SetPlayerVelocity(Eigen::Vector3f::Zero());
 
         return nullptr;
@@ -2193,7 +2193,7 @@ HOOK(int*, __fastcall, NextGenSonicGems_CSonicStateSquatKickBegin, 0x12526D0, hh
         Common::SonicContextPlaySound(skyGemSoundHandle, 80041030, 1);
 
         // Stop Sonic
-        Common::GetSonicStateFlags()->OutOfControl = true;
+        context->StateFlag(eStateFlag_OutOfControl)++;
         Common::SetPlayerVelocity(Eigen::Vector3f::Zero());
 
         return nullptr;
@@ -2292,7 +2292,7 @@ HOOK(void, __fastcall, NextGenSonicGems_CSonicStateSquatKickAdvance, 0x1252810, 
                 StateManager::ChangeState(StateAction::Walk, context);
             }
         }
-        else if (padState->IsTapped(Sonic::EKeyState::eKeyState_B) || !context->m_Grounded || context->m_Velocity.norm() > 0.1f)
+        else if (padState->IsTapped(Sonic::EKeyState::eKeyState_B) || !context->m_Grounded || context->m_Velocity.norm() > 0.1f || context->StateFlag(eStateFlag_StopPositionCount))
         {
             // Cancel with B button
             NextGenSonic::m_skyGemCancelled = true;
@@ -2357,10 +2357,11 @@ HOOK(void, __fastcall, NextGenSonicGems_CSonicStateSquatKickAdvance, 0x1252810, 
 
 HOOK(int*, __fastcall, NextGenSonicGems_CSonicStateSquatKickEnd, 0x12527B0, hh::fnd::CStateMachineBase::CStateBase* This)
 {
+    auto* context = (Sonic::Player::CPlayerSpeedContext*)This->GetContextBase();
     if (NextGenSonic::m_greenGemEnabled)
     {
         NextGenSonic::m_greenGemEnabled = false;
-        Common::GetSonicStateFlags()->OutOfControl = false;
+        context->StateFlag(eStateFlag_OutOfControl)--;
         return nullptr;
     }
     else if (NextGenSonic::m_skyGemEnabled)
@@ -2383,7 +2384,7 @@ HOOK(int*, __fastcall, NextGenSonicGems_CSonicStateSquatKickEnd, 0x12527B0, hh::
         NextGenSonic::m_skyGemEnabled = false;
         NextGenSonic::m_skyGemLaunched = false;
         skyGemThrowAnimationStarted = false;
-        Common::GetSonicStateFlags()->OutOfControl = false;
+        context->StateFlag(eStateFlag_OutOfControl)--;
         skyGemSoundHandle.reset();
         return nullptr;
     }
