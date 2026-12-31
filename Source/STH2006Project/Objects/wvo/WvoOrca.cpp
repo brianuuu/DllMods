@@ -259,6 +259,7 @@ bool WvoOrca::ProcessMessage
 				// skip to fail position, expecting a camera change too
 				m_succeed = true;
 				PathManager::followSetProp(m_followData, m_Data.m_FailProp);
+				Start();
 			}
 			else if (msg.m_Event == 1)
 			{
@@ -267,8 +268,7 @@ bool WvoOrca::ProcessMessage
 			}
 			else if (msg.m_Event == 6)
 			{
-				m_started = true;
-				SendMessageSelfImm(Sonic::Message::MsgSetVisible(true));
+				Start();
 			}
 			return true;
 		}
@@ -288,7 +288,7 @@ bool WvoOrca::ProcessMessage
 			}
 			else if (msg.m_Symbol == "Player" && !m_started)
 			{
-				m_started = true;
+				Start();
 				m_playerID = msg.m_SenderActorID;
 				SendMessageImm(m_playerID, Sonic::Message::MsgStartExternalControl(m_spSonicControlNode, false, false));
 				
@@ -316,4 +316,10 @@ bool WvoOrca::ProcessMessage
 	}
 
 	return Sonic::CObjectBase::ProcessMessage(message, flag);
+}
+
+void WvoOrca::Start()
+{
+	m_started = true;
+	SendMessageSelfImm(Sonic::Message::MsgSetVisible(true));
 }
