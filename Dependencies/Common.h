@@ -1654,6 +1654,17 @@ inline bool GetStageData
 	}
 }
 
+static void RestartStage()
+{
+	static void* const pRestartStage = (void*)0xE68360;
+	__asm
+	{
+		mov		edi, PLAYER_CONTEXT
+		mov		edi, [edi]
+		call	[pRestartStage]
+	}
+}
+
 inline void PlayStageMusic(char const* cueName, float fadeInTime)
 {
 	FUNCTION_PTR(bool, __stdcall, PlayStageMusicFromCueName, 0xD63070, void* gameDocument, Hedgehog::Base::CSharedString & cueName, float fadeInTime);

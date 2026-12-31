@@ -196,6 +196,11 @@ bool CustomEvent::ProcessMessage
 				SendMessage(context->m_pPlayer->m_ActorID, boost::make_shared<Sonic::Message::MsgReopenActivity>());
 				break;
 			}
+			case 16:
+			{
+				Common::RestartStage();
+				break;
+			}
 			}
 		}
 	}
