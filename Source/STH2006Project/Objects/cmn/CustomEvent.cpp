@@ -186,7 +186,7 @@ bool CustomEvent::ProcessMessage
 			case 14:
 			{
 				// freeze player
-				SendMessage(context->m_pPlayer->m_ActorID, boost::make_shared<Sonic::Message::MsgStopActivity>());
+				SendMessageImm(context->m_pPlayer->m_ActorID, boost::make_shared<Sonic::Message::MsgStopActivity>());
 				Common::SetPlayerVelocity(hh::math::CVector::Zero());
 				break;
 			}
