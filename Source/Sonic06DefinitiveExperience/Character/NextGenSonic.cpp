@@ -120,7 +120,7 @@ HOOK(void, __fastcall, NextGenSonic_CSonicStateHomingAttackAfterAdvance, 0x11186
 
     if (bPressed && !Common::GetSonicStateFlags()->OutOfControl)
     {
-        if (!NextGenPhysics::checkUseLightSpeedDash())
+        if (!NextGenPhysics::checkUseLightSpeedDash() && NextGenPhysics::m_enableAutoRunAction)
         {
             StateManager::ChangeState(StateAction::Stomping, *PLAYER_CONTEXT);
             NextGenSonic::m_xHeldTimer = 0.0f;
@@ -584,7 +584,7 @@ HOOK(int, __fastcall, NextGenSonic_MsgRestartStage, 0xE76810, uint32_t* This, vo
     }
 
     // Re-enable auto run actions (squat kick/bounce bracelet)
-    NextGenPhysics::m_enableAutoRunAction = true;
+    NextGenPhysics::toggleAutoRunAction(true);
 
     return result;
 }
@@ -981,8 +981,12 @@ HOOK(void, __fastcall, NextGenSonic_CSonicUpdateEliseShield, 0xE6BF20, void* Thi
     // Ignore for Super Sonic
     if (Common::IsPlayerSuper())
     {
-        // Enable stomping
-        WRITE_MEMORY(0xDFDDB3, uint8_t, 0x75);
+        if (NextGenPhysics::m_enableAutoRunAction)
+        {
+            // Enable stomping
+            NextGenPhysics::m_enableStomp = true;
+            WRITE_MEMORY(0xDFDDB3, uint8_t, 0x75);
+        }
 
         originalNextGenSonic_CSonicUpdateEliseShield(This, Edx, dt);
         return;
@@ -990,6 +994,7 @@ HOOK(void, __fastcall, NextGenSonic_CSonicUpdateEliseShield, 0xE6BF20, void* Thi
     else
     {
         // Disable stomping
+        NextGenPhysics::m_enableStomp = false;
         WRITE_MEMORY(0xDFDDB3, uint8_t, 0xEB);
     }
 
@@ -2052,7 +2057,7 @@ HOOK(void, __fastcall, NextGenSonicGems_CSonicStateHomingAttackAdvance, 0x1231C6
                 // Cancel with normal dummy homing attack
                 StateManager::ChangeState(StateAction::HomingAttack, context);
             }
-            else if (!context->m_Grounded && padState->IsTapped(Sonic::EKeyState::eKeyState_X))
+            else if (!context->m_Grounded && padState->IsTapped(Sonic::EKeyState::eKeyState_X) && NextGenPhysics::m_enableAutoRunAction)
             {
                 // Cancel with bounce bracelet
                 StateManager::ChangeState(StateAction::Stomping, context);

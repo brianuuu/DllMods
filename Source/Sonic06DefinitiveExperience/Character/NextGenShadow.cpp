@@ -969,7 +969,7 @@ HOOK(int, __fastcall, NextGenShadow_MsgRestartStage, 0xE76810, Sonic::Player::CP
     NextGenShadow::SetJetEffectVisible(false, nullptr, true);
 
     // Re-enable auto run actions (squat kick)
-    NextGenPhysics::m_enableAutoRunAction = true;
+    NextGenPhysics::toggleAutoRunAction(true);
 
     // Restore ammo
     CObjWeapon::SetWeaponType(WT_COUNT);

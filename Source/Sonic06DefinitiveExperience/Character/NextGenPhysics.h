@@ -70,6 +70,7 @@ public:
 	static void toggleBoost(bool enabled);
 
 	static bool m_enableAutoRunAction;
+	static bool m_enableStomp;
 	static void toggleAutoRunAction(bool enabled);
 
 	struct TargetData

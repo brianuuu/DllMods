@@ -193,8 +193,24 @@ void NextGenPhysics::toggleBoost(bool enabled)
 }
 
 bool NextGenPhysics::m_enableAutoRunAction = true;
+bool NextGenPhysics::m_enableStomp = true;
 void NextGenPhysics::toggleAutoRunAction(bool enabled)
 {
+    if (enabled && !NextGenPhysics::m_enableAutoRunAction)
+    {
+        // Enable stomping (if it wasn't disabled)
+        if (m_enableStomp)
+        {
+            WRITE_MEMORY(0xDFDDB3, uint8_t, 0x75);
+        }
+    }
+    else if (!enabled && NextGenPhysics::m_enableAutoRunAction)
+    {
+        // Disable stomping
+        m_enableStomp = *(uint8_t*)0xDFDDB3 == 0x75;
+        WRITE_MEMORY(0xDFDDB3, uint8_t, 0xEB);
+    }
+
     NextGenPhysics::m_enableAutoRunAction = enabled;
 }
 
