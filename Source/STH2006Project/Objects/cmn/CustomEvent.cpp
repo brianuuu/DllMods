@@ -1,9 +1,29 @@
 #include "CustomEvent.h"
 
+#include "Managers/ParamManager.h"
+
+ParamValue* m_LightSpeedDashStartCollisionFovy = nullptr;
+ParamValue* m_LightSpeedDashStartCollisionFar = nullptr;
+ParamValue* m_LightSpeedDashCollisionFovy = nullptr;
+ParamValue* m_LightSpeedDashCollisionFar = nullptr;
+ParamValue* m_LightSpeedDashMinVelocity = nullptr;
+ParamValue* m_LightSpeedDashMinVelocity3D = nullptr;
+ParamValue* m_LightSpeedDashMaxVelocity = nullptr;
+ParamValue* m_LightSpeedDashMaxVelocity3D = nullptr;
+
 BB_SET_OBJECT_MAKE_HOOK(CustomEvent)
 void CustomEvent::registerObject()
 {
 	BB_INSTALL_SET_OBJECT_MAKE_HOOK(CustomEvent);
+
+	ParamManager::addParam(&m_LightSpeedDashStartCollisionFovy, "LightSpeedDashStartCollisionFovy");
+	ParamManager::addParam(&m_LightSpeedDashStartCollisionFar, "LightSpeedDashStartCollisionFar");
+	ParamManager::addParam(&m_LightSpeedDashCollisionFovy, "LightSpeedDashCollisionFovy");
+	ParamManager::addParam(&m_LightSpeedDashCollisionFar, "LightSpeedDashCollisionFar");
+	ParamManager::addParam(&m_LightSpeedDashMinVelocity, "LightSpeedDashMinVelocity");
+	ParamManager::addParam(&m_LightSpeedDashMinVelocity3D, "LightSpeedDashMinVelocity3D");
+	ParamManager::addParam(&m_LightSpeedDashMaxVelocity, "LightSpeedDashMaxVelocity");
+	ParamManager::addParam(&m_LightSpeedDashMaxVelocity3D, "LightSpeedDashMaxVelocity3D");
 }
 
 CustomEvent::~CustomEvent()
@@ -199,6 +219,39 @@ bool CustomEvent::ProcessMessage
 			case 16:
 			{
 				Common::RestartStage();
+				break;
+			}
+			case 17:
+			{
+				*m_LightSpeedDashStartCollisionFovy->m_funcData->m_pValue = 80.0f;
+				m_LightSpeedDashStartCollisionFovy->m_funcData->update();
+
+				*m_LightSpeedDashStartCollisionFar->m_funcData->m_pValue = 10.0f;
+				m_LightSpeedDashStartCollisionFar->m_funcData->update();
+
+				*m_LightSpeedDashCollisionFovy->m_funcData->m_pValue = 80.0f;
+				m_LightSpeedDashCollisionFovy->m_funcData->update();
+
+				*m_LightSpeedDashCollisionFar->m_funcData->m_pValue = 10.0f;
+				m_LightSpeedDashCollisionFar->m_funcData->update();
+
+				float speed = 80.0f;
+				uint32_t const stageID = Common::GetCurrentStageID();
+				switch (stageID)
+				{
+				case STH_wvo: speed = 100.0f;
+				case STH_kdv: speed = 65.0f;
+				}
+
+				*m_LightSpeedDashMinVelocity->m_funcData->m_pValue = speed;
+				m_LightSpeedDashMinVelocity->m_funcData->update();
+				*m_LightSpeedDashMinVelocity3D->m_funcData->m_pValue = speed;
+				m_LightSpeedDashMinVelocity3D->m_funcData->update();
+
+				*m_LightSpeedDashMaxVelocity->m_funcData->m_pValue = 100.0f;
+				m_LightSpeedDashMaxVelocity->m_funcData->update();
+				*m_LightSpeedDashMaxVelocity3D->m_funcData->m_pValue = 100.0f;
+				m_LightSpeedDashMaxVelocity3D->m_funcData->update();
 				break;
 			}
 			}

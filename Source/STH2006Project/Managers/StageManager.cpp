@@ -2,7 +2,6 @@
 
 #include "Configuration.h"
 #include "Managers/MissionManager.h"
-#include "Managers/ParamManager.h"
 #include "Managers/ScoreManager.h"
 #include "Objects/cmn/Explosion.h"
 #include "System/Application.h"
@@ -218,80 +217,6 @@ HOOK(void, __fastcall, StageManager_SonicChangeAnimation, 0xE74CC0, Sonic::Playe
     }
 
     originalStageManager_SonicChangeAnimation(context, a2, name);
-}
-
-//---------------------------------------------------
-// Object Physics dummy event
-//---------------------------------------------------
-ParamValue* m_LightSpeedDashStartCollisionFovy = nullptr;
-ParamValue* m_LightSpeedDashStartCollisionFar = nullptr;
-ParamValue* m_LightSpeedDashCollisionFovy = nullptr;
-ParamValue* m_LightSpeedDashCollisionFar = nullptr;
-ParamValue* m_LightSpeedDashMinVelocity = nullptr;
-ParamValue* m_LightSpeedDashMinVelocity3D = nullptr;
-ParamValue* m_LightSpeedDashMaxVelocity = nullptr;
-ParamValue* m_LightSpeedDashMaxVelocity3D = nullptr;
-HOOK(void, __fastcall, StageManager_MsgNotifyObjectEvent, 0xEA4F50, Sonic::CGameObject* This, void* Edx, Sonic::Message::MsgNotifyObjectEvent& message)
-{
-    switch (message.m_Event)
-    {
-    // Change light speed dash param
-    case 1001:
-    {
-        *m_LightSpeedDashStartCollisionFovy->m_funcData->m_pValue = 80.0f;
-        m_LightSpeedDashStartCollisionFovy->m_funcData->update();
-
-        *m_LightSpeedDashStartCollisionFar->m_funcData->m_pValue = 10.0f;
-        m_LightSpeedDashStartCollisionFar->m_funcData->update();
-
-        *m_LightSpeedDashCollisionFovy->m_funcData->m_pValue = 80.0f;
-        m_LightSpeedDashCollisionFovy->m_funcData->update();
-
-        *m_LightSpeedDashCollisionFar->m_funcData->m_pValue = 10.0f;
-        m_LightSpeedDashCollisionFar->m_funcData->update();
-
-        float speed = 80.0f;
-        if (Common::CheckCurrentStage("ghz200")) speed = 100.0f;
-        else if (Common::CheckCurrentStage("euc200")) speed = 65.0f;
-        *m_LightSpeedDashMinVelocity->m_funcData->m_pValue = speed;
-        m_LightSpeedDashMinVelocity->m_funcData->update();
-        *m_LightSpeedDashMinVelocity3D->m_funcData->m_pValue = speed;
-        m_LightSpeedDashMinVelocity3D->m_funcData->update();
-
-        *m_LightSpeedDashMaxVelocity->m_funcData->m_pValue = 100.0f;
-        m_LightSpeedDashMaxVelocity->m_funcData->update();
-        *m_LightSpeedDashMaxVelocity3D->m_funcData->m_pValue = 100.0f;
-        m_LightSpeedDashMaxVelocity3D->m_funcData->update();
-
-        return;
-    }
-    case 300:
-    {
-        // Mute
-        Common::PlayStageMusic("City_Escape_Generic2", 1.5f);
-        return;
-    }
-    case 301:
-    {
-        // Soleanna Town
-        Common::PlayStageMusic("Speed_Highway_Generic1", 0.0f);
-        return;
-    }
-    case 302:
-    {
-        // New City
-        Common::PlayStageMusic("Speed_Highway_Generic2", 0.0f);
-        return;
-    }
-    case 303:
-    {
-        // Soleanna Forest
-        Common::PlayStageMusic("Speed_Highway_Generic3", 0.0f);
-        return;
-    }
-    }
-
-    originalStageManager_MsgNotifyObjectEvent(This, Edx, message);
 }
 
 //---------------------------------------------------
@@ -558,19 +483,6 @@ void StageManager::applyPatches()
     INSTALL_HOOK(StageManager_CStateWalkAdvance);
     INSTALL_HOOK(StageManager_SonicChangeAnimation);
     WRITE_JUMP(0x11DD1AC, playWaterPfx);
-
-    //---------------------------------------------------
-    // Object Physics dummy event
-    //---------------------------------------------------
-    ParamManager::addParam(&m_LightSpeedDashStartCollisionFovy, "LightSpeedDashStartCollisionFovy");
-    ParamManager::addParam(&m_LightSpeedDashStartCollisionFar, "LightSpeedDashStartCollisionFar");
-    ParamManager::addParam(&m_LightSpeedDashCollisionFovy, "LightSpeedDashCollisionFovy");
-    ParamManager::addParam(&m_LightSpeedDashCollisionFar, "LightSpeedDashCollisionFar");
-    ParamManager::addParam(&m_LightSpeedDashMinVelocity, "LightSpeedDashMinVelocity");
-    ParamManager::addParam(&m_LightSpeedDashMinVelocity3D, "LightSpeedDashMinVelocity3D");
-    ParamManager::addParam(&m_LightSpeedDashMaxVelocity, "LightSpeedDashMaxVelocity");
-    ParamManager::addParam(&m_LightSpeedDashMaxVelocity3D, "LightSpeedDashMaxVelocity3D");
-    INSTALL_HOOK(StageManager_MsgNotifyObjectEvent);
 
     //---------------------------------------------------
     // Music
