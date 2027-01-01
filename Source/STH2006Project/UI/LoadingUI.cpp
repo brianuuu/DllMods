@@ -22,7 +22,63 @@ std::string LoadingUI::m_bottomText;
 HOOK(void, __fastcall, LoadingUI_MsgRequestStartLoading, 0x1092D80, uint32_t* This, void* Edx, void* message)
 {
 	if (LoadingUI::m_drawEnabled) return;
+	LoadingUI::startStageNowLoading();
+}
 
+HOOK(void, __fastcall, LoadingUI_MsgRequestCloseLoading, 0x1092BF0, uint32_t* This, void* Edx, void* message)
+{
+	// Release control immediately
+	uint32_t** hudCount = (uint32_t**)0x1E66B40;
+	if (*hudCount)
+	{
+		(*hudCount)[2] = 0;
+	}
+
+	LoadingUI::stopNowLoading();
+}
+
+HOOK(int, __fastcall, LoadingUI_CStateGoalFadeIn, 0xCFD2D0, uint32_t* This)
+{
+	// Stop loading in case it is activated before result screen
+	LoadingUI::stopNowLoading();
+	return originalLoadingUI_CStateGoalFadeIn(This);
+}
+
+HOOK(int, __fastcall, LoadingUI_CLoadingSimple, 0x44A480, uint32_t* This, void* Edx, float* a2)
+{
+	int result = originalLoadingUI_CLoadingSimple(This, Edx, a2);
+	if (!Common::IsAtLoadingScreen() || result == 2)
+	{
+		LoadingUI::stopNowLoading();
+	}
+	else if (result == 0)
+	{
+		LoadingUI::startNowLoading();
+	}
+	return result;
+}
+
+void LoadingUI::applyPatches()
+{
+	if (!m_init) return;
+
+	// Don't use original stage loading
+	WRITE_MEMORY(0x1092DFE, uint8_t, 0xEB);
+
+	INSTALL_HOOK(LoadingUI_MsgRequestStartLoading);
+	INSTALL_HOOK(LoadingUI_MsgRequestCloseLoading);
+	INSTALL_HOOK(LoadingUI_CStateGoalFadeIn);
+
+	// Disable loading sfx
+	WRITE_MEMORY(0x44A2E8, int, -1);
+	WRITE_MEMORY(0x44A4F5, int, -1);
+
+	// Trigger 06 loading when restarting stage/retry mission
+	INSTALL_HOOK(LoadingUI_CLoadingSimple);
+}
+
+void LoadingUI::startStageNowLoading()
+{
 	if (LoadingUI::m_stageTexture)
 	{
 		LoadingUI::m_stageTexture->Release();
@@ -46,7 +102,7 @@ HOOK(void, __fastcall, LoadingUI_MsgRequestStartLoading, 0x1092D80, uint32_t* Th
 		Eigen::Vector3f position;
 		Eigen::Quaternionf rotation;
 		Common::GetPlayerHUBTransform(position, rotation);
-		
+
 		if (std::strcmp(Common::GetCurrentTerrain(), "pam001") == 0)
 		{
 			UIContext::loadTextureFromFile((dir + L"Assets\\Title\\cmn.dds").c_str(), &LoadingUI::m_stageTexture);
@@ -114,26 +170,26 @@ HOOK(void, __fastcall, LoadingUI_MsgRequestStartLoading, 0x1092D80, uint32_t* Th
 					std::wstring texture;
 					switch (S06DE_API::GetModelType())
 					{
-						case S06DE_API::ModelType::Sonic:
-						{
-							texture = dir + L"Assets\\Title\\tips_sonic" + std::to_wstring(std::rand() % 3);
-							break;
-						}
-						case S06DE_API::ModelType::SonicElise:
-						{
-							texture = dir + L"Assets\\Title\\tips_princess";
-							break;
-						}
-						case S06DE_API::ModelType::Blaze:
-						{
-							texture = dir + L"Assets\\Title\\tips_blaze";
-							break;
-						}
-						case S06DE_API::ModelType::Shadow:
-						{
-							texture = dir + L"Assets\\Title\\tips_shadow" + std::to_wstring(std::rand() % 3);
-							break;
-						}
+					case S06DE_API::ModelType::Sonic:
+					{
+						texture = dir + L"Assets\\Title\\tips_sonic" + std::to_wstring(std::rand() % 3);
+						break;
+					}
+					case S06DE_API::ModelType::SonicElise:
+					{
+						texture = dir + L"Assets\\Title\\tips_princess";
+						break;
+					}
+					case S06DE_API::ModelType::Blaze:
+					{
+						texture = dir + L"Assets\\Title\\tips_blaze";
+						break;
+					}
+					case S06DE_API::ModelType::Shadow:
+					{
+						texture = dir + L"Assets\\Title\\tips_shadow" + std::to_wstring(std::rand() % 3);
+						break;
+					}
 					}
 
 					if (!texture.empty())
@@ -155,58 +211,6 @@ HOOK(void, __fastcall, LoadingUI_MsgRequestStartLoading, 0x1092D80, uint32_t* Th
 
 	LoadingUI::startNowLoading();
 	LoadingUI::m_stagePrevious = currentStage;
-}
-
-HOOK(void, __fastcall, LoadingUI_MsgRequestCloseLoading, 0x1092BF0, uint32_t* This, void* Edx, void* message)
-{
-	// Release control immediately
-	uint32_t** hudCount = (uint32_t**)0x1E66B40;
-	if (*hudCount)
-	{
-		(*hudCount)[2] = 0;
-	}
-
-	LoadingUI::stopNowLoading();
-}
-
-HOOK(int, __fastcall, LoadingUI_CStateGoalFadeIn, 0xCFD2D0, uint32_t* This)
-{
-	// Stop loading in case it is activated before result screen
-	LoadingUI::stopNowLoading();
-	return originalLoadingUI_CStateGoalFadeIn(This);
-}
-
-HOOK(int, __fastcall, LoadingUI_CLoadingSimple, 0x44A480, uint32_t* This, void* Edx, float* a2)
-{
-	int result = originalLoadingUI_CLoadingSimple(This, Edx, a2);
-	if (!Common::IsAtLoadingScreen() || result == 2)
-	{
-		LoadingUI::stopNowLoading();
-	}
-	else if (result == 0)
-	{
-		LoadingUI::startNowLoading();
-	}
-	return result;
-}
-
-void LoadingUI::applyPatches()
-{
-	if (!m_init) return;
-
-	// Don't use original stage loading
-	WRITE_MEMORY(0x1092DFE, uint8_t, 0xEB);
-
-	INSTALL_HOOK(LoadingUI_MsgRequestStartLoading);
-	INSTALL_HOOK(LoadingUI_MsgRequestCloseLoading);
-	INSTALL_HOOK(LoadingUI_CStateGoalFadeIn);
-
-	// Disable loading sfx
-	WRITE_MEMORY(0x44A2E8, int, -1);
-	WRITE_MEMORY(0x44A4F5, int, -1);
-
-	// Trigger 06 loading when restarting stage/retry mission
-	INSTALL_HOOK(LoadingUI_CLoadingSimple);
 }
 
 bool m_ignoreStopNowLoadingRequest = false;
@@ -347,7 +351,7 @@ void LoadingUI::draw()
 				}
 			}
 
-			// Now Loading Arrpws
+			// Now Loading Arrows
 			ImGui::SetCursorPos(ImVec2((-113 + 39 * m_frame)* scaleX, 617 * scaleY));
 			ImGui::Image(m_arrowTexture, ImVec2(110 * scaleX, 40 * scaleY));
 		}

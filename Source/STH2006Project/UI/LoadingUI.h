@@ -12,6 +12,7 @@ public:
 	static void applyPatches();
 
 	static float m_startCountdown;
+	static void startStageNowLoading();
 	static void startNowLoading(float countdown = 0.0f, bool ignoreOthers = false);
 	static void stopNowLoading(float fadeInTime = 0.4f, bool forceStop = false);
 	static bool IsEnabled() { return m_drawEnabled; }
