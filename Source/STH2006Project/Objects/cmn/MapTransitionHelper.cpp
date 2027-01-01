@@ -18,6 +18,20 @@ void MapTransitionHelper::InitializeEditParam
 	in_rEditParam.CreateParamInt(&m_Data.m_CueID, "CueID");
 }
 
+bool MapTransitionHelper::SetAddColliders
+(
+	const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase
+)
+{
+	if (m_Data.m_MachSpeed)
+	{
+		hk2010_2_0::hkpSphereShape* playerShape = new hk2010_2_0::hkpSphereShape(1.0f);
+		AddEventCollision("Player", playerShape, *(int*)0x1E0AFD8, true, m_spMatrixNodeTransform); // ColID_PlayerEvent
+	}
+
+	return true;
+}
+
 void MapTransitionHelper::SetUpdateParallel
 (
 	const Hedgehog::Universe::SUpdateInfo& in_rUpdateInfo
@@ -72,6 +86,17 @@ bool MapTransitionHelper::ProcessMessage
 			return true;
 		}
 
+		if (message.Is<Sonic::Message::MsgHitEventCollision>())
+		{
+			if (m_playerID == 0)
+			{
+				m_playerID = message.m_SenderActorID;
+				SendMessageImm(m_playerID, Sonic::Message::MsgStartExternalControl(m_spMatrixNodeTransform, false, false));
+				MachSpeedEvent();
+			}
+			return true;
+		}
+
 		if (message.Is<Sonic::Message::MsgExitedExternalControl>())
 		{
 			m_playerID = 0;
@@ -88,11 +113,13 @@ void MapTransitionHelper::StartLoading()
 	m_loadingTime = 0.0f;
 	LoadingUI::startStageNowLoading();
 
+	// remove player event collision
+	Common::ObjectToggleEventCollision(m_spEventCollisionHolder.get(), "Player", false);
+
 	// freeze and teleport player
 	auto const* context = Sonic::Player::CPlayerSpeedContext::GetInstance();
 	m_playerID = context->m_pPlayer->m_ActorID;
 	SendMessageImm(m_playerID, Sonic::Message::MsgStartExternalControl(m_spMatrixNodeTransform, false, false, false, 2));
-	m_validMachSpeedAnimation = Common::IsAnimationValid(context->m_pPlayer->m_spAnimationStateMachine.get(), "MachSpeedStart");
 
 	// stop time
 	auto const spGameplayFlow = (uint32_t)Sonic::CApplicationDocument::GetInstance()->m_pMember->m_pGameplayFlowManager;
@@ -116,12 +143,7 @@ void MapTransitionHelper::StopLoading()
 
 	if (m_Data.m_MachSpeed > 0.0f)
 	{ 
-		// Sonic's animation has 72 frames
-		m_machSpeedTime = 1.2f;
-
-		// change animation and collision type
-		SendMessageImm(m_playerID, Sonic::Message::MsgChangeMotionInExternalControl(m_validMachSpeedAnimation ? "MachSpeedStart" : "Squat", true));
-		SendMessageImm(m_playerID, Sonic::Message::MsgChangeEventCollisionTypeInExternalControl(0));
+		MachSpeedEvent();
 	}
 	else
 	{
@@ -141,4 +163,19 @@ void MapTransitionHelper::StopLoading()
 	// resume pausing
 	WRITE_MEMORY(0xD06DA8, uint8_t, 0x83, 0xBF, 0xF0, 0x00, 0x00);
 	WRITE_MEMORY(0xD06D50, uint8_t, 0x74);
+}
+
+void MapTransitionHelper::MachSpeedEvent()
+{
+	// remove player event collision
+	Common::ObjectToggleEventCollision(m_spEventCollisionHolder.get(), "Player", false);
+
+	// Sonic's animation has 72 frames
+	m_machSpeedTime = 1.2f;
+
+	// change animation and collision type
+	auto const* context = Sonic::Player::CPlayerSpeedContext::GetInstance();
+	bool const valid = Common::IsAnimationValid(context->m_pPlayer->m_spAnimationStateMachine.get(), "MachSpeedStart");
+	SendMessageImm(m_playerID, Sonic::Message::MsgChangeMotionInExternalControl(valid ? "MachSpeedStart" : "Squat", true));
+	SendMessageImm(m_playerID, Sonic::Message::MsgChangeEventCollisionTypeInExternalControl(0));
 }

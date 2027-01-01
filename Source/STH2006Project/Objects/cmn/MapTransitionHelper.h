@@ -25,16 +25,17 @@ private:
 	int m_terrainCompleteFrame = 0;
 	float m_sfxVolume = 0.0f;
 	float m_machSpeedTime = 0.0f;
-	bool m_validMachSpeedAnimation = false;
 
 public:
 	void InitializeEditParam(Sonic::CEditParam& in_rEditParam) override;
+	bool SetAddColliders(const boost::shared_ptr<Hedgehog::Database::CDatabase>& in_spDatabase) override;
 	void SetUpdateParallel(const Hedgehog::Universe::SUpdateInfo& in_rUpdateInfo) override;
 	bool ProcessMessage(Hedgehog::Universe::Message& message, bool flag) override;
 
 private:
 	void StartLoading();
 	void StopLoading();
+	void MachSpeedEvent();
 };
 
 
