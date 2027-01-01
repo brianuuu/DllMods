@@ -31,6 +31,7 @@
 #include <Sonic/Message/MsgNotifyShockWave.h>
 #include <Sonic/Message/MsgReopenActivity.h>
 #include <Sonic/Message/MsgRestartStage.h>
+#include <Sonic/Message/MsgSetStageTimeStop.h>
 #include <Sonic/Message/MsgShakeCamera.h>
 #include <Sonic/Message/MsgStageClear.h>
 #include <Sonic/Message/MsgStartExternalControl.h>
