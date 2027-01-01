@@ -183,21 +183,23 @@ uint32_t* TitleUI_GetOptionFlag()
 	return (uint32_t*)flagsAddress;
 }
 
-void TitleUI_SetMusicVolume(float volume)
+void TitleUI::SetMusicVolume(float volume)
 {
+	// range [0.0 - 0.63]
 	uint32_t* pCSoundModuleManager = *(uint32_t**)0x1E77290;
 	FUNCTION_PTR(void, __thiscall, SetMusicVolume, 0x75EEF0, void* This, int a2, float volume);
 
-	SetMusicVolume(pCSoundModuleManager, 0, volume * 0.01f * 0.63f);
+	SetMusicVolume(pCSoundModuleManager, 0, volume);
 	*(uint8_t*)((uint32_t)TitleUI_GetVoiceLanguageType() + 1) = (uint8_t)volume;
 }
 
-void TitleUI_SetEffectVolume(float volume)
+void TitleUI::SetEffectVolume(float volume)
 {
+	// range [0.0 - 0.63]
 	uint32_t* pCSoundModuleManager = *(uint32_t**)0x1E77290;
 	FUNCTION_PTR(void, __thiscall, SetMusicVolume, 0x75EEF0, void* This, int a2, float volume);
 
-	SetMusicVolume(pCSoundModuleManager, 1, volume * 0.01f * 0.63f);
+	SetMusicVolume(pCSoundModuleManager, 1, volume);
 	*(uint8_t*)((uint32_t)TitleUI_GetVoiceLanguageType() + 2) = (uint8_t)volume;
 }
 
@@ -1162,12 +1164,12 @@ HOOK(void, __fastcall, TitleUI_TitleCMainCState_SelectMenuAdvance, 0x5728F0, hh:
 			if (m_optionAudioIndex == 0)
 			{
 				m_sceneOptionAudioBar1->m_MotionFrame = max(0.0f, m_sceneOptionAudioBar1->m_MotionFrame - volumeChamge);
-				TitleUI_SetMusicVolume(m_sceneOptionAudioBar1->m_MotionFrame);
+				TitleUI::SetMusicVolume(m_sceneOptionAudioBar1->m_MotionFrame * 0.01f * 0.63f);
 			}
 			else
 			{
 				m_sceneOptionAudioBar2->m_MotionFrame = max(0.0f, m_sceneOptionAudioBar2->m_MotionFrame - volumeChamge);
-				TitleUI_SetEffectVolume(m_sceneOptionAudioBar2->m_MotionFrame);
+				TitleUI::SetEffectVolume(m_sceneOptionAudioBar2->m_MotionFrame * 0.01f * 0.63f);
 			}
 		}
 		else if (padState->IsDown(Sonic::EKeyState::eKeyState_LeftStickRight))
@@ -1175,12 +1177,12 @@ HOOK(void, __fastcall, TitleUI_TitleCMainCState_SelectMenuAdvance, 0x5728F0, hh:
 			if (m_optionAudioIndex == 0)
 			{
 				m_sceneOptionAudioBar1->m_MotionFrame = min(100.0f, m_sceneOptionAudioBar1->m_MotionFrame + volumeChamge);
-				TitleUI_SetMusicVolume(m_sceneOptionAudioBar1->m_MotionFrame);
+				TitleUI::SetMusicVolume(m_sceneOptionAudioBar1->m_MotionFrame * 0.01f * 0.63f);
 			}
 			else
 			{
 				m_sceneOptionAudioBar2->m_MotionFrame = min(100.0f, m_sceneOptionAudioBar2->m_MotionFrame + volumeChamge);
-				TitleUI_SetEffectVolume(m_sceneOptionAudioBar2->m_MotionFrame);
+				TitleUI::SetEffectVolume(m_sceneOptionAudioBar2->m_MotionFrame * 0.01f * 0.63f);
 			}
 		}
 		else if (padState->IsTapped(Sonic::EKeyState::eKeyState_B))

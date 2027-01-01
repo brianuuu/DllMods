@@ -211,6 +211,9 @@ public:
 	static void optionOnOffSetIndex(int index);
 	static void optionCursorSetIndex(int index, bool out = false, int subIndex = -1, bool subOptionAudio = true);
 
+	static void SetMusicVolume(float volume);
+	static void SetEffectVolume(float volume);
+
 	static void menuTitleSecondary(bool to2nd, size_t patternIndex = 0);
 	static void menuTextLeft(Chao::CSD::RCPtr<Chao::CSD::CScene> const& scene, bool out);
 	static void menuTextRight(Chao::CSD::RCPtr<Chao::CSD::CScene> const& scene, bool out);
