@@ -47,6 +47,7 @@ void WvoOrca::InitializeEditParam
 	in_rEditParam.CreateParamBool(&m_Data.m_CanGrab, "CanGrab");
 	in_rEditParam.CreateParamFloat(&m_Data.m_FailProp, "FailProp");
 	in_rEditParam.CreateParamFloat(&m_Data.m_DamageProp, "DamageProp");
+	in_rEditParam.CreateParamFloat(&m_Data.m_WaterHeight, "WaterHeight");
 }
 
 bool WvoOrca::SetAddRenderables
@@ -188,9 +189,11 @@ void WvoOrca::SetUpdateParallel
 {
 	if (!m_started) return;
 	
+	// animations
 	Update(in_rUpdateInfo);
 	m_spAnimPose->Update(in_rUpdateInfo.DeltaTime);
 
+	// handle events
 	if (m_succeed)
 	{
 		if (m_Data.m_DamageProp > 0.0f && !m_damaged && m_followData.m_prop >= m_Data.m_DamageProp)
@@ -210,6 +213,26 @@ void WvoOrca::SetUpdateParallel
 		}
 	}
 
+	// water splash
+	float const headYPos = m_spModel->GetNode("Head_Bone")->GetWorldMatrix().translation().y();
+	m_waterDelay = max(0.0f, m_waterDelay - in_rUpdateInfo.DeltaTime);
+	if (m_inWater)
+	{
+		if (headYPos >= m_Data.m_WaterHeight)
+		{
+			LeaveWater();
+		}
+	}
+	else
+	{
+		if (headYPos < m_Data.m_WaterHeight)
+		{
+			EnterWater();
+		}
+	}
+
+
+	// pathing
 	if (m_damaged)
 	{
 		if (Common::IsAnimationFinished(this))
@@ -322,4 +345,46 @@ void WvoOrca::Start()
 {
 	m_started = true;
 	SendMessageSelfImm(Sonic::Message::MsgSetVisible(true));
+
+	EnterWater(true);
+}
+
+void WvoOrca::EnterWater(bool start)
+{
+	m_inWater = true;
+	if (m_waterDelay <= 0.0f)
+	{
+		m_waterDelay = 0.1f;
+
+		SharedPtrTypeless soundHandle;
+		Common::ObjectPlaySound(this, 200601007, soundHandle);
+
+		// only play pfx during advance
+		if (!start)
+		{
+			CreateEffectOnHead("ef_st_ssh_yh1_orca_watersplash2");
+		}
+	}
+}
+
+void WvoOrca::LeaveWater()
+{
+	m_inWater = false;
+	if (m_waterDelay <= 0.0f)
+	{
+		m_waterDelay = 0.1f;
+		CreateEffectOnHead("ef_st_ssh_yh1_orca_watersplash1");
+	}
+}
+
+void WvoOrca::CreateEffectOnHead(hh::base::CSharedString const& name)
+{
+	hh::math::CVector waterSplashPos = m_spModel->GetNode("Head_Bone")->GetWorldMatrix().translation();
+	waterSplashPos.y() = m_Data.m_WaterHeight;
+
+	auto attackEffectNode = boost::make_shared<Sonic::CMatrixNodeTransform>();
+	attackEffectNode->SetParent(Sonic::CApplicationDocument::GetInstance()->m_pMember->m_spMatrixNodeRoot.get());
+	attackEffectNode->m_Transform.SetPosition(waterSplashPos);
+	attackEffectNode->NotifyChanged();
+	m_pGlitterPlayer->PlayOneshot(attackEffectNode, name, 1.0f, 1);
 }

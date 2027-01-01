@@ -31,6 +31,7 @@ private:
 		float m_Speed = 10.0f;
 		float m_FailProp = 0.0f;
 		float m_DamageProp = 0.0f;
+		float m_WaterHeight = 0.0f;
 		bool m_CanGrab = false;
 	} m_Data;
 
@@ -39,6 +40,8 @@ private:
 	bool m_failed = false;
 	bool m_succeed = false;
 	bool m_damaged = false;
+	bool m_inWater = false;
+	float m_waterDelay = 0.0f;
 	PathFollowData m_followData;
 
 	boost::shared_ptr<hh::mr::CSingleElement> m_spModel;
@@ -64,5 +67,8 @@ public:
 
 private:
 	void Start();
+	void EnterWater(bool start = false);
+	void LeaveWater();
+	void CreateEffectOnHead(hh::base::CSharedString const& name);
 };
 
