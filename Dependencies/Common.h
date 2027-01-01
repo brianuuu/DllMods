@@ -979,12 +979,22 @@ enum StageMissionType : uint32_t
 	SMT_BossHard = 0x100,
 
 	// STH2006 stages
-	STH_tsd = 0x210,
+	STH_wvo = SMT_ghz200,
+	STH_dtd = SMT_cpz200,
+	STH_wap = SMT_ssz200,
+	STH_csc = SMT_sph200,
+	STH_flc = SMT_cte200,
+	STH_rct = SMT_ssh200,
+	STH_tpj = SMT_csc200,
+	STH_kdv = SMT_euc200,
+	STH_aqa = SMT_pla200,
+	STH_tsn = SMT_pla100 | SMT_Mission1,
+	STH_tsd = SMT_pla100 | SMT_Mission2,
 
-	STH_bsn = 0x14,
-	STH_bsd = 0x15,
-	STH_bsl = 0x16,
-	STH_bmf = 0x17,
+	STH_bsn = SMT_bms,
+	STH_bsd = SMT_bsd,
+	STH_bsl = SMT_bsl,
+	STH_bmf = SMT_bde,
 
 	STH_BossFirst = STH_bsn,
 	STH_BossLast = STH_bmf,
