@@ -114,7 +114,6 @@ bool NextGenShadow::m_chaosAttackForced = false;
 float const cShadow_chaosAttackWaitTime = 0.2f;
 
 float NextGenShadow::m_xHeldTimer = 0.0f;
-bool NextGenShadow::m_enableAutoRunAction = true;
 
 // double jump
 bool NextGenShadow::m_doubleJumpEnabled = true;
@@ -970,7 +969,7 @@ HOOK(int, __fastcall, NextGenShadow_MsgRestartStage, 0xE76810, Sonic::Player::CP
     NextGenShadow::SetJetEffectVisible(false, nullptr, true);
 
     // Re-enable auto run actions (squat kick)
-    NextGenShadow::m_enableAutoRunAction = true;
+    NextGenPhysics::m_enableAutoRunAction = true;
 
     // Restore ammo
     CObjWeapon::SetWeaponType(WT_COUNT);
@@ -2813,7 +2812,7 @@ HOOK(void, __fastcall, NextGenShadow_MsgNotifyObjectEvent, 0xEA4F50, void* This,
             // Disable action in auto run (mach speed)
         case 1001:
         {
-            NextGenShadow::m_enableAutoRunAction = false;
+            NextGenPhysics::m_enableAutoRunAction = false;
             break;
         }
         }
@@ -2853,7 +2852,7 @@ bool NextGenShadow::bActionHandlerImpl()
     }
 
     CSonicStateFlags* flags = Common::GetSonicStateFlags();
-    if (flags->KeepRunning && !m_enableAutoRunAction)
+    if (flags->KeepRunning && !NextGenPhysics::m_enableAutoRunAction)
     {
         // Cannot use any action during auto run
         return false;

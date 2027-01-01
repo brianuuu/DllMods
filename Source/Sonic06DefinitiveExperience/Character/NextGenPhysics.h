@@ -69,6 +69,9 @@ public:
 
 	static void toggleBoost(bool enabled);
 
+	static bool m_enableAutoRunAction;
+	static void toggleAutoRunAction(bool enabled);
+
 	struct TargetData
 	{
 		uint32_t m_actorID;

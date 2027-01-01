@@ -192,6 +192,12 @@ void NextGenPhysics::toggleBoost(bool enabled)
     }
 }
 
+bool NextGenPhysics::m_enableAutoRunAction = true;
+void NextGenPhysics::toggleAutoRunAction(bool enabled)
+{
+    NextGenPhysics::m_enableAutoRunAction = enabled;
+}
+
 FUNCTION_PTR(void, __thiscall, UpdateHomingCollision2D, 0xE642F0, Sonic::Player::CPlayerSpeedContext* This);
 FUNCTION_PTR(void, __thiscall, UpdateHomingCollision3D, 0xE64410, Sonic::Player::CPlayerSpeedContext* This);
 float HomingLockonCollisionFar2DPrev = 0.0f;

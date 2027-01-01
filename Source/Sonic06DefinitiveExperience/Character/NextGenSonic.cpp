@@ -74,7 +74,6 @@ float const cSonic_spindashTime = 3.0f;
 float const cSonic_spindashSpeed = 30.0f;
 
 float NextGenSonic::m_xHeldTimer = 0.0f;
-bool NextGenSonic::m_enableAutoRunAction = true;
 
 char const* ef_ch_sng_bound = "ef_ch_sng_bound";
 char const* ef_ch_sps_bound = "ef_ch_sps_bound";
@@ -585,7 +584,7 @@ HOOK(int, __fastcall, NextGenSonic_MsgRestartStage, 0xE76810, uint32_t* This, vo
     }
 
     // Re-enable auto run actions (squat kick/bounce bracelet)
-    NextGenSonic::m_enableAutoRunAction = true;
+    NextGenPhysics::m_enableAutoRunAction = true;
 
     return result;
 }
@@ -603,7 +602,7 @@ HOOK(void, __fastcall, NextGenSonic_MsgNotifyObjectEvent, 0xEA4F50, void* This, 
         // Disable action in auto run (mach speed)
         case 1001:
         {
-            NextGenSonic::m_enableAutoRunAction = false;
+            NextGenPhysics::m_enableAutoRunAction = false;
             break;
         }
         }
@@ -621,7 +620,7 @@ bool NextGenSonic::bActionHandlerImpl()
     }
 
     CSonicStateFlags* flags = Common::GetSonicStateFlags();
-    if (flags->KeepRunning && !m_enableAutoRunAction)
+    if (flags->KeepRunning && !NextGenPhysics::m_enableAutoRunAction)
     {
         // Cannot use any action during auto run
         return false;

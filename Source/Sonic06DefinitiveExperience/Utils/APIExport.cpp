@@ -30,6 +30,11 @@ extern "C" __declspec(dllexport) void API_SetChaosEnergyRewardOverride(float amo
 	ChaosEnergy::setChaosEnergyRewardOverride(amount);
 }
 
+extern "C" __declspec(dllexport) void API_ToggleAutoRunAction(bool enable)
+{
+	NextGenPhysics::toggleAutoRunAction(enable);
+}
+
 //---------------------------------------------------
 // Shadow
 //---------------------------------------------------

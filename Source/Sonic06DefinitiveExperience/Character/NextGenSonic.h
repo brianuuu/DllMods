@@ -38,7 +38,6 @@ public:
 
 	// X Action
 	static float m_xHeldTimer;
-	static bool m_enableAutoRunAction;
 	static bool bActionHandlerImpl();
 
 	// Elise Shield
