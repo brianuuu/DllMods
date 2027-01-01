@@ -30,6 +30,7 @@
 
 #include "gens/IronPole.h"
 #include "gens/Navigation.h"
+#include "gens/PointMarker.h"
 
 #include "twn/SoleannaCar.h"
 
@@ -161,6 +162,7 @@ void NextGenObjects::applyPatches()
     // gens
     IronPole3D::applyPatches();
     Navigation::applyPatches();
+    PointMarker::applyPatches();
 
     // twn
     SoleannaCar::registerObject();

@@ -257,6 +257,7 @@
     <ClCompile Include="Objects\wvo\WvoJumpSplinter.cpp" />
     <ClCompile Include="Objects\wvo\WvoOrca.cpp" />
     <ClCompile Include="Objects\wvo\WvoRevolvingNet.cpp" />
+    <ClCompile Include="Objects\gens\PointMarker.cpp" />
     <ClCompile Include="Utils\bbValidator.cpp" />
     <ClCompile Include="Configuration.cpp" />
     <ClCompile Include="Objects\cmn\GenericObject.cpp" />
@@ -344,6 +345,7 @@
     <ClInclude Include="Objects\wvo\WvoJumpSplinter.h" />
     <ClInclude Include="Objects\wvo\WvoOrca.h" />
     <ClInclude Include="Objects\wvo\WvoRevolvingNet.h" />
+    <ClInclude Include="Objects\gens\PointMarker.h" />
     <ClInclude Include="Utils\bbValidator.h" />
     <ClInclude Include="Configuration.h" />
     <ClInclude Include="Objects\cmn\GenericObject.h" />
