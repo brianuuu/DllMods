@@ -223,6 +223,7 @@ bool CustomEvent::ProcessMessage
 			}
 			case 17:
 			{
+				// mach speed modify light speed dash param and disable certain actions
 				*m_LightSpeedDashStartCollisionFovy->m_funcData->m_pValue = 80.0f;
 				m_LightSpeedDashStartCollisionFovy->m_funcData->update();
 
@@ -252,6 +253,8 @@ bool CustomEvent::ProcessMessage
 				m_LightSpeedDashMaxVelocity->m_funcData->update();
 				*m_LightSpeedDashMaxVelocity3D->m_funcData->m_pValue = 100.0f;
 				m_LightSpeedDashMaxVelocity3D->m_funcData->update();
+
+				S06DE_API::ToggleAutoRunAction(false);
 				break;
 			}
 			}
