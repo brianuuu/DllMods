@@ -8,6 +8,7 @@ FUNCTION_PTR(uint32_t*, __stdcall, fpGetAnimationTransitionData, 0xCDFB40, void*
 
 const char* volatile const AnimationSetPatcher::RunResult = "RunResult";
 const char* volatile const AnimationSetPatcher::RunResultLoop = "RunResultLoop";
+const char* volatile const AnimationSetPatcher::MachSpeedStart = "MachSpeedStart";
 const char* volatile const AnimationSetPatcher::BrakeFlip = "BrakeFlip";
 
 const char* volatile const AnimationSetPatcher::SpinFall = "SpinFall";
@@ -547,6 +548,10 @@ void AnimationSetPatcher::applyPatches()
             m_newAnimationData.emplace_back(RunResult, "sn_result_run", 1.0f, false, RunResultLoop);
             m_newAnimationData.emplace_back(RunResultLoop, "sn_result_run_loop", 1.0f, true, nullptr);
         }
+
+        // Mach Speed
+        m_newAnimationData.emplace_back(MachSpeedStart, "sn_landing_knee", 1.0f, false, nullptr);
+        m_newAnimationDataSuper.emplace_back(MachSpeedStart, "ssn_landing_knee", 1.0f, false, nullptr);
 
         // Wave Ocean
         m_newAnimationData.emplace_back(Rodeo, "sn_rodeo_l_Root", 1.0f, true, nullptr);
