@@ -106,6 +106,7 @@
     <ClCompile Include="Objects\wvo\WvoJumpSplinter.cpp" />
     <ClCompile Include="Objects\cmn\TerrainGroupSubsetTrigger.cpp" />
     <ClCompile Include="Objects\gens\IronPole.cpp" />
+    <ClCompile Include="Objects\cmn\MapTransitionHelper.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Configuration.h" />
@@ -182,6 +183,7 @@
     <ClInclude Include="Objects\wvo\WvoJumpSplinter.h" />
     <ClInclude Include="Objects\cmn\TerrainGroupSubsetTrigger.h" />
     <ClInclude Include="Objects\gens\IronPole.h" />
+    <ClInclude Include="Objects\cmn\MapTransitionHelper.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="imgui">

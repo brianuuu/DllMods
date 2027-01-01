@@ -251,6 +251,7 @@
       </ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Objects\cmn\GenericDoor.cpp" />
+    <ClCompile Include="Objects\cmn\MapTransitionHelper.cpp" />
     <ClCompile Include="Objects\cmn\TerrainGroupSubsetTrigger.cpp" />
     <ClCompile Include="Objects\gens\IronPole.cpp" />
     <ClCompile Include="Objects\wvo\WvoJumpSplinter.cpp" />
@@ -337,6 +338,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Objects\cmn\GenericDoor.h" />
+    <ClInclude Include="Objects\cmn\MapTransitionHelper.h" />
     <ClInclude Include="Objects\cmn\TerrainGroupSubsetTrigger.h" />
     <ClInclude Include="Objects\gens\IronPole.h" />
     <ClInclude Include="Objects\wvo\WvoJumpSplinter.h" />

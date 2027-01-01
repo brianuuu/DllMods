@@ -12,6 +12,7 @@
 #include "cmn/Itembox.h"
 #include "cmn/JumpChain.h"
 #include "cmn/Laser.h"
+#include "cmn/MapTransitionHelper.h"
 #include "cmn/TerrainGroupSubsetTrigger.h"
 #include "cmn/UpDownReel.h"
 
@@ -134,6 +135,7 @@ void NextGenObjects::applyPatches()
     Itembox::applyPatches();
     JumpChain::registerObject();
     Laser::registerObject();
+    MapTransitionHelper::registerObject();
     TerrainGroupSubsetTrigger::registerObject();
     UpDownReel::registerObject();
 
