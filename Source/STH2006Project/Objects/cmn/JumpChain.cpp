@@ -125,8 +125,8 @@ void JumpChain::SetUpdateParallel
 		if (m_timer > c_maxClingTime)
 		{
 			// launch forward (mach speed)
+			SendMessage(m_playerID, boost::make_shared<Sonic::Message::MsgApplyImpulse>(m_spMatrixNodeTransform->m_Transform.m_Position, m_spSonicControlNode->m_Transform.m_Rotation * hh::math::CVector::UnitZ() * m_Data.m_SquatEndSpeed, ImpulseType::DashPanel, 0.0f));
 			SendMessageImm(m_playerID, Sonic::Message::MsgFinishExternalControl(Sonic::Message::MsgFinishExternalControl::EChangeState::STAND));
-			Common::SetPlayerVelocity(m_spSonicControlNode->m_Transform.m_Rotation * hh::math::CVector::UnitZ() * m_Data.m_SquatEndSpeed);
 			m_state = (int)State::Idle;
 			return;
 		}
