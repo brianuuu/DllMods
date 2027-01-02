@@ -585,6 +585,10 @@ void AnimationSetPatcher::applyPatches()
     {
         // Use unique animation for homing attack
         m_newAnimationData.emplace_back(HomingAttackLoop, "sn_homing_loop", 1.0f, true, nullptr);
+
+        // Mach Speed
+        m_newAnimationData.emplace_back(MachSpeedStart, "sn_squat_loop", 1.0f, false, nullptr);
+        m_newAnimationDataSuper.emplace_back(MachSpeedStart, "ssn_landing_knee", 1.0f, false, nullptr);
     }
 
     if (Configuration::m_model == Configuration::ModelType::Blaze)
