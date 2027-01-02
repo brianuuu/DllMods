@@ -43,8 +43,8 @@ void MapTransitionHelper::SetUpdateParallel
 		if (m_machSpeedTime <= 0.0f)
 		{
 			// launch player
-			SendMessage(m_playerID, boost::make_shared<Sonic::Message::MsgApplyImpulse>(m_spMatrixNodeTransform->m_Transform.m_Position, m_spMatrixNodeTransform->m_Transform.m_Rotation * hh::math::CVector::UnitZ() * m_Data.m_MachSpeed, ImpulseType::DashPanel, 0.0f));
 			SendMessageImm(m_playerID, Sonic::Message::MsgFinishExternalControl(Sonic::Message::MsgFinishExternalControl::EChangeState::STAND));
+			Common::SetPlayerVelocity(m_spMatrixNodeTransform->m_Transform.m_Rotation * hh::math::CVector::UnitZ() * m_Data.m_MachSpeed);
 		}
 	}
 	
@@ -91,7 +91,7 @@ bool MapTransitionHelper::ProcessMessage
 			if (m_playerID == 0)
 			{
 				m_playerID = message.m_SenderActorID;
-				SendMessageImm(m_playerID, Sonic::Message::MsgStartExternalControl(m_spMatrixNodeTransform, false, false));
+				SendMessageImm(m_playerID, Sonic::Message::MsgStartExternalControl(m_spMatrixNodeTransform, false, true));
 				MachSpeedEvent();
 			}
 			return true;
@@ -119,7 +119,7 @@ void MapTransitionHelper::StartLoading()
 	// freeze and teleport player
 	auto const* context = Sonic::Player::CPlayerSpeedContext::GetInstance();
 	m_playerID = context->m_pPlayer->m_ActorID;
-	SendMessageImm(m_playerID, Sonic::Message::MsgStartExternalControl(m_spMatrixNodeTransform, false, false, false, 2));
+	SendMessageImm(m_playerID, Sonic::Message::MsgStartExternalControl(m_spMatrixNodeTransform, false, true, false, 2));
 
 	// stop time
 	auto const spGameplayFlow = (uint32_t)Sonic::CApplicationDocument::GetInstance()->m_pMember->m_pGameplayFlowManager;
